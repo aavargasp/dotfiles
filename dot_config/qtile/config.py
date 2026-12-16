@@ -32,7 +32,7 @@ from libqtile.dgroups import simple_key_binder
 
 
 mod = "mod4" #aka Windows key
-terminal = "alacritty" #This is an example on how flexible Qtile is, you create variables then use them in a keybind for example (see below)
+terminal = "kitty"
 mod1 = "mod1" #alt key
 filemanager = "thunar"
 
@@ -225,7 +225,7 @@ def open_launcher():
     qtile.cmd_spawn("rofi -theme rounded-green-dark -show drun")
 
 def open_btop():
-    qtile.cmd_spawn("alacritty --hold -e btop")
+    qtile.cmd_spawn("kitty --hold btop")
 
             
 # █▄▄ ▄▀█ █▀█
