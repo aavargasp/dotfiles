@@ -335,6 +335,12 @@ screens = [
                     padding = 3,
                 ),
 
+                widget.StatusNotifier(   # SNI tray (Karere, libappindicator apps); Systray only does XEmbed
+                    background = '#046F5F',
+                    icon_size = 24,
+                    padding = 3,
+                ),
+
                 widget.Image(
                     filename = '~/.config/qtile/Assets/5.png',
                 ),
