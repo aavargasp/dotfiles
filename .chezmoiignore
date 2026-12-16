@@ -12,5 +12,4 @@
 .config/vesktop
 .config/lazygit
 .config/k9s
-.config/deadbeef
 {{- end }}
