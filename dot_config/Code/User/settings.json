@@ -1,0 +1,8 @@
+{
+    "claudeCode.newLook": true,
+    "workbench.colorTheme": "Catppuccin Mocha",
+    "workbench.startupEditor": "none",
+    "editor.fontFamily": "'JetBrainsMono NF', monospace",
+    "editor.fontLigatures": true,
+    "terminal.integrated.fontFamily": "JetBrainsMono NF"
+}
