@@ -1,0 +1,16 @@
+{{- if ne .chezmoi.os "linux" }}
+# Linux desktop only (Qtile/X11)
+.config/qtile
+.config/autorandr
+.config/xfce4
+.config/autostart
+.local/share/icons
+
+# config lives elsewhere on macOS/Windows (~/Library/Application Support, %APPDATA%) — revisit per OS
+.config/Code
+.config/sublime-text
+.config/vesktop
+.config/lazygit
+.config/k9s
+.config/deadbeef
+{{- end }}
