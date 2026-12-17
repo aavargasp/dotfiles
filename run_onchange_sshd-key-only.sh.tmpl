@@ -1,0 +1,15 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eufo pipefail
+
+echo "sshd: key-only auth..."
+
+sudo tee /etc/ssh/sshd_config.d/10-key-only.conf > /dev/null <<'EOF'
+PubkeyAuthentication yes
+PasswordAuthentication no
+EOF
+
+sudo sshd -t
+if systemctl is-active --quiet sshd; then sudo systemctl restart sshd; fi
+sudo sshd -T | grep -iE '^(pubkeyauthentication|passwordauthentication)'
+{{- end -}}
