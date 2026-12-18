@@ -1,9 +1,7 @@
 # Main mpv options
 {{- if eq .chezmoi.os "linux" }}
-# Intel iGPU (auto-safe picks nvdec first → wakes the 4090), CPU fallback
-hwdec=vaapi
-# render on Intel too — Vulkan prefers the 4090, which can't read Intel-decoded frames (wrong colors → MMU fault)
-vulkan-device='Intel(R) Graphics (RPL-S)'
+# decode + render GPU per mode: ~/.xprofile links gpu.conf → gpu-intel.conf / gpu-nvidia.conf at login
+include="~~/gpu.conf"
 {{- end }}
 # no aspect-ratio hint → Qtile tiles mpv instead of floating it (black bars keep the ratio)
 keepaspect-window=no

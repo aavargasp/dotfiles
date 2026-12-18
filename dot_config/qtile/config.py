@@ -222,18 +222,18 @@ extension_defaults = widget_defaults.copy()
 
 
 def open_launcher():
-    qtile.cmd_spawn("rofi -theme rounded-green-dark -show drun")
+    qtile.spawn("rofi -theme rounded-green-dark -show drun")
 
 def open_btop():
-    qtile.cmd_spawn("kitty --hold btop")
+    qtile.spawn("kitty --hold btop")
 
             
 # █▄▄ ▄▀█ █▀█
 # █▄█ █▀█ █▀▄
  
-screens = [
-    Screen(
-        top = bar.Bar(
+def make_bar(main):
+    # main = primary monitor: only it gets the tray (X11 allows a single system tray)
+    return bar.Bar(
             [   
                 widget.Spacer(
                     length = 18,
@@ -329,6 +329,7 @@ screens = [
                     background = '#52548D',
                 ),  
   
+                *([
                 widget.Systray(
                     background = '#046F5F',
                     icon_size = 24,
@@ -348,8 +349,9 @@ screens = [
                 widget.Image(
                     filename = '~/.config/qtile/Assets/2.png',                
                     background = '#52548D',
-                ),                    
-                                                
+                ),
+                ] if main else []),
+
                 widget.Spacer(
                     length = 0,
                     background = '#046f5f',
@@ -442,11 +444,47 @@ screens = [
             ],
             30,  # Bar size (all axis)
             margin = [0,8,6,8] # Bar margin (Top,Right,Bottom,Left)
-        ),
-        wallpaper='~/.config/qtile/Wallpaper/Skyscraper.png',
-        wallpaper_mode="fill",
-    ),
-]
+        )
+
+
+# One screen per monitor (wallpaper + bar on all, tray on the xrandr primary).
+# Screens are reused per port: Qtile compares screens by port, so a fresh Screen for a port
+# that stays connected would leave the old bar alive.
+import subprocess
+
+WALLPAPER = '~/.config/qtile/Wallpaper/Skyscraper.png'
+_screens = {}   # port -> Screen
+_roles = {}     # port -> is main
+
+def primary_port():
+    try:
+        out = subprocess.run(["xrandr", "--query"], capture_output=True, text=True, timeout=5).stdout
+    except Exception:
+        return None
+    for line in out.splitlines():
+        if " connected primary" in line:
+            return line.split()[0]
+    return None
+
+def generate_screens(outputs):
+    ports = [o.port for o in outputs]
+    primary = primary_port()
+    if primary not in ports:
+        primary = ports[0] if ports else None
+    for port in list(_screens):
+        if port not in ports:   # unplugged: Qtile finalizes its bar, start fresh if it comes back
+            del _screens[port], _roles[port]
+    result = []
+    for port in ports:
+        main = port == primary
+        if port in _screens and _roles[port] != main:
+            _screens[port].finalize_gaps()   # primary moved: drop the old bar ourselves
+            del _screens[port]
+        if port not in _screens:
+            _screens[port] = Screen(top=make_bar(main), wallpaper=WALLPAPER, wallpaper_mode="fill")
+            _roles[port] = main
+        result.append(_screens[port])
+    return result
 
 # Drag floating layouts.
 mouse = [

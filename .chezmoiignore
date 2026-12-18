@@ -5,6 +5,9 @@
 .config/xfce4
 .config/autostart
 .local/share/icons
+.xprofile
+.config/mpv/gpu-*.conf
+.config/brave-flags-*.conf
 
 # config lives elsewhere on macOS/Windows (~/Library/Application Support, %APPDATA%) — revisit per OS
 .config/Code

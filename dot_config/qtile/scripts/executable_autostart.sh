@@ -1,7 +1,11 @@
 #!/bin/bash
-autorandr --change
 
-picom --daemon --config $HOME/.config/qtile/scripts/picom.conf & 
+# picom.conf = Intel-safe (xrender, no blur/corners/fade); NVIDIA renders the desktop → full effects
+if [ "$GPU_MODE" = nvidia ]; then
+    picom --daemon --config $HOME/.config/qtile/scripts/picom.conf --backend glx --corner-radius 13 --blur-method dual_kawase --blur-strength 9 --fading &
+else
+    picom --daemon --config $HOME/.config/qtile/scripts/picom.conf &
+fi
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 /usr/bin/wired &
 eval $(gnome-keyring-daemon --start) 

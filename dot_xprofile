@@ -1,0 +1,17 @@
+# Sourced by ly's /etc/ly/setup.sh before the window manager starts (X sessions only).
+# NVIDIA mode (ly-x passed nvidia-primary.conf): let the Intel laptop panel show NVIDIA's screen (PRIME sink).
+if xrandr --listproviders | grep -q 'NVIDIA-0'; then
+    gpu=nvidia
+    xrandr --setprovideroutputsource modesetting NVIDIA-0
+    xrandr --auto
+else
+    gpu=intel
+fi
+
+# per-mode app settings: Qtile autostart reads GPU_MODE (picom); mpv + Brave decode/render on that GPU
+export GPU_MODE=$gpu
+ln -sf "gpu-$gpu.conf" "$HOME/.config/mpv/gpu.conf"
+ln -sf "brave-flags-$gpu.conf" "$HOME/.config/brave-flags.conf"
+
+# apply the monitor layout + primary before Qtile starts (Qtile puts the tray on the primary)
+autorandr --change
