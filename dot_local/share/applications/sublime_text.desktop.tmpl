@@ -1,0 +1,24 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Sublime Text
+GenericName=Text Editor
+Comment=Sophisticated text editor for code, markup and prose
+Exec={{ .chezmoi.homeDir }}/.local/bin/subl %F
+Terminal=false
+MimeType=text/plain;
+Icon=sublime-text
+Categories=TextEditor;Development;
+StartupNotify=true
+StartupWMClass=subl
+Actions=new-window;new-file;
+
+[Desktop Action new-window]
+Name=New Window
+Exec={{ .chezmoi.homeDir }}/.local/bin/subl --launch-or-new-window
+OnlyShowIn=Unity;
+
+[Desktop Action new-file]
+Name=New File
+Exec={{ .chezmoi.homeDir }}/.local/bin/subl --command new_file
+OnlyShowIn=Unity;

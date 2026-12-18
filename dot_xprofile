@@ -15,3 +15,15 @@ ln -sf "brave-flags-$gpu.conf" "$HOME/.config/brave-flags.conf"
 
 # apply the monitor layout + primary before Qtile starts (Qtile puts the tray on the primary)
 autorandr --change
+
+# laptop panel alone in 4K mode → 2x scale. Otherwise 96: external monitors share X11's single DPI,
+# and the panel's Full HD 240 Hz mode is already readable at 1x
+# kitty, Brave, GTK fonts and Qtile's bar (config.py) read this
+screens=$(xrandr --query | grep ' connected')
+if [ "$(echo "$screens" | wc -l)" = 1 ] && echo "$screens" | grep -q ' 3840x'; then
+    echo 'Xft.dpi: 192' | xrdb -merge
+    scale=2x
+else
+    scale=1x
+fi
+ln -sf "wired-$scale.ron" "$HOME/.config/wired/wired.ron"   # notifications: fixed sizes, ignores Xft.dpi

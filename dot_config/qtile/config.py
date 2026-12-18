@@ -29,6 +29,26 @@ from libqtile.config import Click, Drag, Group, Key, Match, hook, Screen, KeyCho
 from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
 from libqtile.dgroups import simple_key_binder
+import subprocess
+
+# UI scale from Xft.dpi (set in ~/.xprofile: 192 on the laptop alone, unset = 96 docked)
+def ui_dpi():
+    try:
+        out = subprocess.run(["xrdb", "-query"], capture_output=True, text=True, timeout=5).stdout
+        for line in out.splitlines():
+            if line.startswith("Xft.dpi:"):
+                return int(float(line.split()[1]))
+    except Exception:
+        pass
+    return 96
+
+DPI = ui_dpi()
+
+def px(n):
+    return round(n * DPI / 96)
+
+# rofi theme sizes are in px, so the window width needs scaling next to -dpi (fonts)
+ROFI = f"rofi -dpi {DPI} -theme rounded-green-dark -theme-str 'window {{ width: {px(480)}px; }}' -show drun"
 
 
 mod = "mod4" #aka Windows key
@@ -116,7 +136,7 @@ keys = [
     Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
-    Key([mod1], "Space", lazy.spawn("rofi -theme rounded-green-dark -show drun"), desc="Spawn a command using a prompt widget"),
+    Key([mod1], "Space", lazy.spawn(ROFI), desc="Spawn a command using a prompt widget"),
 
 
 ##CUSTOM
@@ -168,7 +188,7 @@ layouts = [
         margin = 0,
         border_focus = '#00DC6C',
         border_normal = '#1F1D2E', 
-        border_width = 3,
+        border_width = px(3),
     ),
     
     layout.Max(
@@ -182,7 +202,7 @@ layouts = [
         border_focus = '#00DC6C',
         border_normal = '#1F1D2E',
         margin = 0,
-        border_width = 3,
+        border_width = px(3),
     ),
     # Try more layouts by unleashing below layouts
    #  layout.Stack(num_stacks=2),
@@ -191,20 +211,20 @@ layouts = [
         border_focus = '#00DC6C',
         border_normal = '#1F1D2E',
         margin = 0,
-        border_width = 3,
+        border_width = px(3),
     ),
      
     layout.MonadWide(
         border_focus = '#00DC6C',
         border_normal = '#1F1D2E',
         margin = 0,
-        border_width = 3,
+        border_width = px(3),
     ),
     layout.Tile(
         border_focus = '#00DC6C',
         border_normal = '#1F1D2E',
         margin = 0,
-        border_width = 3,
+        border_width = px(3),
     ),
    #  layout.TreeTab(),
    #  layout.VerticalTile(),
@@ -214,15 +234,15 @@ layouts = [
 
 widget_defaults = dict(
     font = "sans",
-    fontsize = 12,
-    padding = 4,
+    fontsize = px(12),
+    padding = px(4),
 )
 
 extension_defaults = widget_defaults.copy()
 
 
 def open_launcher():
-    qtile.spawn("rofi -theme rounded-green-dark -show drun")
+    qtile.spawn(ROFI)
 
 def open_btop():
     qtile.spawn("kitty --hold btop")
@@ -236,7 +256,7 @@ def make_bar(main):
     return bar.Bar(
             [   
                 widget.Spacer(
-                    length = 18,
+                    length = px(18),
                     background = '#033C4B',
                 ),
                 
@@ -251,7 +271,7 @@ def make_bar(main):
                 ),
 
                 widget.GroupBox(
-                    fontsize = 16,
+                    fontsize = px(16),
                     borderwidth = 0,
                     highlight_method = 'block',
                     active = '#56D9C7', #Active workspaces circle color
@@ -280,7 +300,7 @@ def make_bar(main):
                 widget.CurrentLayout(
                     background ='#046F5F',
                     font = 'IBM Plex Mono Medium',
-                    fontsize = 15,
+                    fontsize = px(15),
                     padding = 0,
                 ),
 
@@ -296,7 +316,7 @@ def make_bar(main):
                     background = '#046F5F',
                     format = "{name}",
                     font = 'IBM Plex Mono Medium',
-                    fontsize = 14,
+                    fontsize = px(14),
                     empty_group_string = 'Desktop',
                     padding = 0,
                 ),
@@ -313,7 +333,7 @@ def make_bar(main):
                 widget.CPU(
                     font = "IBM Plex Mono Medium",
                     format='CPU:({load_percent:.1f}%/{freq_current}GHz)',
-                    fontsize = 15,
+                    fontsize = px(15),
                     margin = 0,
                     padding = 0,
                     background = '#046F5F',
@@ -332,14 +352,14 @@ def make_bar(main):
                 *([
                 widget.Systray(
                     background = '#046F5F',
-                    icon_size = 24,
-                    padding = 3,
+                    icon_size = px(24),
+                    padding = px(3),
                 ),
 
                 widget.StatusNotifier(   # SNI tray (Karere, libappindicator apps); Systray only does XEmbed
                     background = '#046F5F',
-                    icon_size = 24,
-                    padding = 3,
+                    icon_size = px(24),
+                    padding = px(3),
                 ),
 
                 widget.Image(
@@ -360,33 +380,33 @@ def make_bar(main):
                 widget.Memory(
                     format = 'RAM:({MemUsed:.0f}MB/{MemTotal:.0f}MB)',
                     font = "IBM Plex Mono Medium",
-                    fontsize = 15,
+                    fontsize = px(15),
                     padding = 0,
                     background = '#046F5F',
                     mouse_callbacks = {'Button1': open_btop},
                 ),
 
                 widget.Spacer(
-                    length = 6,
+                    length = px(6),
                     background = '#046f5f',
                 ),  
 
                 widget.Image(
                     filename = '~/.config/qtile/Assets/Bar-Icons/volume.svg',
                     background = '#046F5F',
-                    margin_y = 3,
+                    margin_y = px(3),
                     scale = True,
                     mouse_callbacks = {'Button1': open_btop},
                 ),
 
                 widget.Spacer(
-                    length = 4,
+                    length = px(4),
                     background = '#046f5f',
                 ), 
                 
                 widget.PulseVolume(
                     font= 'IBM Plex Mono Medium',
-                    fontsize = 15,
+                    fontsize = px(15),
                     padding = 0,
                     background = '#046F5F',
                 ),
@@ -404,12 +424,12 @@ def make_bar(main):
                 widget.Image(
                     filename = '~/.config/qtile/Assets/Bar-Icons/calendar.svg',
                     background = '#046F5F',
-                    margin_y = 3,
+                    margin_y = px(3),
                     scale = True,
                 ),
 
                 widget.Spacer(
-                    length = 6,
+                    length = px(6),
                     background = '#046f5f',
                 ), 
         
@@ -417,15 +437,15 @@ def make_bar(main):
                     format = '%d/%m/%y ', #Here you can change between USA or another timezone
                     background = '#046f5f',
                     font = "IBM Plex Mono Medium",
-                    fontsize = 15,
+                    fontsize = px(15),
                     padding = 0,
                 ),
 
                 widget.Image(
                     filename = '~/.config/qtile/Assets/Bar-Icons/clock.svg',
                     background = '#046F5F',
-                    margin_y = 3,
-                    margin_x = 5,
+                    margin_y = px(3),
+                    margin_x = px(5),
                     scale = True,
                 ),
 
@@ -433,17 +453,17 @@ def make_bar(main):
                     format = '%H:%M', 
                     background = '#046f5f',
                     font = "IBM Plex Mono Medium",
-                    fontsize = 15,
+                    fontsize = px(15),
                     padding = 0,
                 ),
 
                 widget.Spacer(
-                    length = 18,
+                    length = px(18),
                     background = '#046f5f',
                 ),
             ],
-            30,  # Bar size (all axis)
-            margin = [0,8,6,8] # Bar margin (Top,Right,Bottom,Left)
+            px(30),  # Bar size (all axis)
+            margin = [0,px(8),px(6),px(8)] # Bar margin (Top,Right,Bottom,Left)
         )
 
 
@@ -501,7 +521,7 @@ cursor_warp = False #This basically puts your mouse in the center on the screen 
 floating_layout = layout.Floating(
 	border_focus='#00DC6C',
 	border_normal='#1F1D2E',
-	border_width=3,
+	border_width=px(3),
     float_rules=[
         # Run the utility of `xprop` to see the wm class and name of an X client.
         *layout.Floating.default_float_rules,

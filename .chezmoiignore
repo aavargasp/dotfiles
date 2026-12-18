@@ -8,6 +8,9 @@
 .xprofile
 .config/mpv/gpu-*.conf
 .config/brave-flags-*.conf
+.config/wired
+.local/bin/subl
+.local/share/applications/sublime_text.desktop
 
 # config lives elsewhere on macOS/Windows (~/Library/Application Support, %APPDATA%) — revisit per OS
 .config/Code

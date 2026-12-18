@@ -1,0 +1,6 @@
+#!/bin/sh
+# Sublime's text area ignores Xft.dpi: use GTK's 2x when ~/.xprofile set the 2x scale (laptop panel alone)
+if xrdb -query 2>/dev/null | grep -q '^Xft.dpi:[[:space:]]*192$'; then
+    export GDK_SCALE=2 GDK_DPI_SCALE=0.5   # 0.5 = menu text is already 2x
+fi
+exec /usr/bin/subl "$@"
