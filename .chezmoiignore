@@ -9,6 +9,8 @@
 .config/mpv/gpu-*.conf
 .config/brave-flags-*.conf
 .config/wired
+.config/rofi
+.local/share/rofi
 .local/bin/subl
 .local/share/applications/sublime_text.desktop
 
