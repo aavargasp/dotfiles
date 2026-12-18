@@ -11,6 +11,7 @@
 .config/wired
 .config/rofi
 .local/share/rofi
+.local/bin/mpv
 .local/bin/subl
 .local/share/applications/sublime_text.desktop
 

@@ -10,6 +10,7 @@ fi
 
 # per-mode app settings: Qtile autostart reads GPU_MODE (picom); mpv + Brave decode/render on that GPU
 export GPU_MODE=$gpu
+export PATH="$HOME/.local/bin:$PATH"   # wrappers (mpv, subl) also for rofi, Thunar and Qtile
 ln -sf "gpu-$gpu.conf" "$HOME/.config/mpv/gpu.conf"
 ln -sf "brave-flags-$gpu.conf" "$HOME/.config/brave-flags.conf"
 

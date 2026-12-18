@@ -1,0 +1,7 @@
+#!/bin/sh
+# Intel mode: hide NVIDIA's Vulkan driver, or just opening mpv wakes the 4090 (mpv probes every Vulkan GPU)
+# not set session-wide: prime-run games need the NVIDIA driver
+if [ "$GPU_MODE" = intel ]; then
+    export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/intel_icd.json
+fi
+exec /usr/bin/mpv "$@"
