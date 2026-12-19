@@ -1,0 +1,59 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eufo pipefail
+
+# hybrid laptop (Intel + NVIDIA) with ly only: other machines skip it
+gpus=$(lspci | grep -E 'VGA|3D|Display' || true)
+if [[ $gpus != *Intel* || $gpus != *NVIDIA* ]]; then echo "nvidia-when-docked: not an Intel + NVIDIA machine, skipped"; exit 0; fi
+if [ ! -f /etc/ly/config.ini ]; then echo "nvidia-when-docked: ly not installed, skipped"; exit 0; fi
+
+echo "nvidia-when-docked: NVIDIA renders the desktop when the dock is present at login..."
+
+sudo tee /etc/X11/nvidia-primary.conf > /dev/null <<'XCONF'
+# NVIDIA renders the X screen; Intel (modesetting) drives only the laptop panel as a PRIME sink.
+# Used only when /usr/local/bin/ly-x passes "-config nvidia-primary.conf" (docked or gpu-mode nvidia).
+Section "OutputClass"
+    Identifier "intel"
+    MatchDriver "i915"
+    Driver "modesetting"
+EndSection
+
+Section "OutputClass"
+    Identifier "nvidia"
+    MatchDriver "nvidia-drm"
+    Driver "nvidia"
+    Option "AllowEmptyInitialConfiguration"
+    Option "PrimaryGPU" "yes"
+    ModulePath "/usr/lib/nvidia/xorg"
+    ModulePath "/usr/lib/xorg/modules"
+EndSection
+XCONF
+
+sudo tee /usr/local/bin/ly-x > /dev/null <<'LYX'
+#!/bin/sh
+# X wrapper for ly (x_cmd). NVIDIA renders the X screen if forced with `gpu-mode nvidia`,
+# or in auto mode when the Ugreen TB4 dock is present at login. Otherwise: hybrid (Intel).
+home=${HOME:-$(getent passwd "$(id -un)" | cut -d: -f6)}
+mode=$(cat "$home/.config/gpu-mode" 2>/dev/null || echo auto)
+
+case "$mode" in
+    nvidia) nv=1 ;;
+    intel)  nv=0 ;;
+    *)      if grep -qs 'Docking Station' /sys/bus/thunderbolt/devices/*/device_name; then nv=1; else nv=0; fi ;;
+esac
+
+logger -t ly-x "mode=$mode nvidia=$nv"
+
+if [ "$nv" = 1 ]; then
+    exec /usr/bin/X -config nvidia-primary.conf "$@"
+fi
+exec /usr/bin/X "$@"
+LYX
+sudo chmod 755 /usr/local/bin/ly-x
+sh -n /usr/local/bin/ly-x
+
+# ly starts X through the wrapper (undo: x_cmd = /usr/bin/X); a ly update may leave a config.ini.pacnew
+sudo sed -i 's|^x_cmd = .*|x_cmd = /usr/local/bin/ly-x|' /etc/ly/config.ini
+grep -n '^x_cmd = /usr/local/bin/ly-x$' /etc/ly/config.ini
+echo "reboot to apply (ly reads config.ini only when it starts)"
+{{- end -}}

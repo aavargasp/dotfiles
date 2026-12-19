@@ -1,0 +1,20 @@
+#!/bin/sh
+# Choose which GPU renders the desktop. /usr/local/bin/ly-x reads the setting at login.
+#   auto = NVIDIA if the Thunderbolt dock is plugged in, else Intel
+file="$HOME/.config/gpu-mode"
+
+case "$1" in
+    "")
+        echo "setting: $(cat "$file" 2>/dev/null || echo auto)"
+        echo "running: ${GPU_MODE:-unknown}"
+        ;;
+    nvidia|intel|auto)
+        echo "$1" > "$file" || exit 1
+        echo "setting: $1 (log out and in to apply)"
+        [ "$1" = auto ] || echo "stays until you run: gpu-mode auto"
+        ;;
+    *)
+        echo "usage: gpu-mode [nvidia|intel|auto]" >&2
+        exit 2
+        ;;
+esac
