@@ -9,6 +9,7 @@
 .config/mpv/gpu-*.conf
 .config/brave-flags-*.conf
 .config/wired
+.config/flameshot
 .config/rofi
 .local/share/rofi
 .local/bin/dock-lid

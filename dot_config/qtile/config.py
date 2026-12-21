@@ -151,7 +151,8 @@ keys = [
     
 ##Misc keybinds
     Key([], "Print", lazy.spawn("flameshot gui"), desc='Screenshot'),
-    Key(["control"], "Print", lazy.spawn("flameshot full -c -p ~/Pictures/"), desc='Screenshot'),
+    Key([mod, "shift"], "s", lazy.spawn("flameshot gui"), desc='Screenshot (monitor under the mouse)'),
+    Key(["control"], "Print", lazy.spawn("flameshot full -c -p ~/Pictures/Screenshots/"), desc='Screenshot'),
     Key([mod], "e", lazy.spawn(filemanager), desc="Open file manager"),
     Key([mod], "s",toggle_sticky_windows(), desc="Toggle state of sticky for current window"),
 ]   
