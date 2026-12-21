@@ -29,6 +29,7 @@ from libqtile.config import Click, Drag, Group, Key, Match, hook, Screen, KeyCho
 from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
 from libqtile.dgroups import simple_key_binder
+import os
 import subprocess
 
 # UI scale from Xft.dpi (set in ~/.xprofile: 192 on the laptop alone, unset = 96 docked)
@@ -55,6 +56,7 @@ mod = "mod4" #aka Windows key
 terminal = "kitty"
 mod1 = "mod1" #alt key
 filemanager = "thunar"
+SHOTS = os.path.expanduser("~/Pictures/Screenshots")   # spawn has no shell: ~ inside a command isn't expanded
 
 # Sticky windows
 
@@ -151,8 +153,9 @@ keys = [
     
 ##Misc keybinds
     Key([], "Print", lazy.spawn("flameshot gui"), desc='Screenshot'),
-    Key([mod, "shift"], "s", lazy.spawn("flameshot gui"), desc='Screenshot (monitor under the mouse)'),
-    Key(["control"], "Print", lazy.spawn("flameshot full -c -p ~/Pictures/Screenshots/"), desc='Screenshot'),
+    Key([mod, "shift"], "s", lazy.spawn("flameshot gui"), desc='Screenshot: select an area'),
+    Key([mod, "control"], "s", lazy.spawn(["flameshot", "screen", "-c", "-p", SHOTS]), desc='Screenshot: whole monitor under the mouse'),
+    Key(["control"], "Print", lazy.spawn(["flameshot", "full", "-c", "-p", SHOTS]), desc='Screenshot'),
     Key([mod], "e", lazy.spawn(filemanager), desc="Open file manager"),
     Key([mod], "s",toggle_sticky_windows(), desc="Toggle state of sticky for current window"),
 ]   
