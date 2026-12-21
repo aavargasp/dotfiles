@@ -1,0 +1,18 @@
+#!/bin/sh
+# While the Thunderbolt dock is plugged in, closing the lid doesn't suspend (logind doesn't detect this dock).
+# Started by Qtile's autostart; ends with Qtile. Undocked, the lid suspends as usual.
+# Unplugging with the lid already closed does NOT suspend: open the lid first.
+docked() { grep -qs 'Docking Station' /sys/bus/thunderbolt/devices/*/device_name; }
+
+if [ "$1" = hold ]; then
+    while docked && kill -0 "$2" 2>/dev/null; do sleep 3; done
+    exit 0
+fi
+
+qtile=$(pgrep -u "$(id -u)" -n -x qtile) || exit 1
+while kill -0 "$qtile" 2>/dev/null; do
+    if docked; then
+        systemd-inhibit --what=handle-lid-switch --mode=block --who=dock-lid --why="Dock plugged in" "$0" hold "$qtile"
+    fi
+    sleep 5
+done

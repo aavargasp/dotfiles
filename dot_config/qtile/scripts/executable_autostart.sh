@@ -9,6 +9,7 @@ fi
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 /usr/bin/wired &
 eval $(gnome-keyring-daemon --start) 
+$HOME/.local/bin/dock-lid &   # docked: closing the lid doesn't suspend
 nm-applet &
 blueman-applet &
 thunar --daemon &   # removable-media automount (thunar-volman); Qtile ignores ~/.config/autostart

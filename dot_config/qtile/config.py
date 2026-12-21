@@ -566,10 +566,15 @@ wl_input_rules = None
 wmname = "LG3D"
 
 
-@hook.subscribe.screens_reconfigured
-@hook.subscribe.setgroup
 def hide_orphan_groups():
     # Qtile bug: a group on a removed screen whose port still exists is never hidden
     for g in qtile.groups:
         if g.screen is not None and not any(s.group is g for s in qtile.screens):
             g.hide()
+
+@hook.subscribe.screens_reconfigured
+@hook.subscribe.setgroup
+def hide_orphan_groups_later():
+    # deferred: setgroup also fires while Qtile is still assigning groups at login, before qtile.screens
+    # is filled in; cleaning up right then freed group 1 again and every monitor got group 1
+    qtile.call_soon(hide_orphan_groups)
