@@ -10,12 +10,14 @@
 .config/brave-flags-*.conf
 .config/wired
 .config/flameshot
+.config/gsimplecal
 .config/rofi
 .local/share/rofi
 .local/bin/claude-desktop
 .local/bin/dock-lid
 .local/bin/gpu-mode
 .local/bin/mpv
+.local/bin/powermenu
 .local/bin/subl
 .local/share/applications/sublime_text.desktop
 

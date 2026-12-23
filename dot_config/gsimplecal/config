@@ -1,0 +1,7 @@
+# opened from the Qtile bar clock; clicking the clock again closes it
+close_on_unfocus = 1
+mainwindow_decorated = 0
+mainwindow_keep_above = 1
+mainwindow_skip_taskbar = 1
+# position: Qtile places it under the clicked clock (config.py)
+mainwindow_position = none

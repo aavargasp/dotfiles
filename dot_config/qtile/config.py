@@ -29,6 +29,12 @@ from libqtile.config import Click, Drag, Group, Key, Match, hook, Screen, KeyCho
 from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
 from libqtile.dgroups import simple_key_binder
+from qtile_extras import widget
+from qtile_extras.widget.decorations import RectDecoration
+from qtile_extras.widget.groupbox2 import Box, GroupBoxRule
+from colors import mocha, ACCENT
+from libqtile import pangocffi
+from libqtile.backend.base import drawer
 import os
 import subprocess
 
@@ -164,7 +170,7 @@ keys = [
 # █▄█ █▀▄ █▄█ █▄█ █▀▀ ▄█
 
 
-groups = [Group(f"{i+1}", label="⬤") for i in range(9)] #Be careful modifying this, otherwise qtile config will break
+groups = [Group(f"{i+1}", label=f"{i+1}") for i in range(9)]
 
 for i in groups:
     keys.extend(
@@ -236,10 +242,32 @@ layouts = [
 ]
 
 
+# █▄▄ ▄▀█ █▀█
+# █▄█ █▀█ █▀▄
+# Catppuccin Mocha, rounded pills (qtile-extras RectDecoration); icons from Symbols Nerd Font
+c = mocha
+FONT = "MesloLGS Nerd Font Mono Bold"
+# Qtile centres text by its line box (+1px), and Inter/Nerd Font glyphs sit low in it → draw all bar text
+# TEXT_SHIFT px higher (measured from screenshots; pango "rise" can't do it: the line box grows with it)
+TEXT_SHIFT = px(1)
+# keep the original across config reloads (patching the patched method would recurse)
+_draw_text = drawer.TextLayout.__dict__.get("_unshifted_draw", drawer.TextLayout.draw)
+drawer.TextLayout._unshifted_draw = _draw_text
+def _draw_text_shifted(self, x, y, _orig=_draw_text):
+    _orig(self, x, y - TEXT_SHIFT)
+drawer.TextLayout.draw = _draw_text_shifted
+# GroupBox2 centres its numbers without Qtile's +1px, so they're already centred: draw them unshifted
+def _box_draw_text(self):
+    self.layout.colour = self.text_colour
+    _draw_text(self.layout, self.padding_x, (self.bar.height - self.layout.height) // 2)
+Box.draw_text = _box_draw_text
+ICONS = "Symbols Nerd Font"
+
 widget_defaults = dict(
-    font = "sans",
-    fontsize = px(12),
+    font = FONT,
+    fontsize = px(13),
     padding = px(4),
+    foreground = c["text"],
 )
 
 extension_defaults = widget_defaults.copy()
@@ -251,224 +279,116 @@ def open_launcher():
 def open_btop():
     qtile.spawn("kitty --hold btop")
 
-            
-# █▄▄ ▄▀█ █▀█
-# █▄█ █▀█ █▀▄
- 
+def icon(glyph, colour=ACCENT):
+    return f"<span font_family='{ICONS}' foreground='{colour}' rise='{px(1) * 0.75}pt'>{glyph}</span>"   # Nerd Font icons sit 1px lower than text
+
+def pill():
+    # consecutive widgets with group=True share one pill
+    return [RectDecoration(colour=c["surface0"], radius=px(8), filled=True, padding_y=px(4), group=True)]
+
+# clock → gsimplecal, placed centred under the clock that was clicked
+_calendar = {"clock": None}
+
+def open_calendar(clock):
+    _calendar["clock"] = clock
+    qtile.spawn("gsimplecal")
+
+@hook.subscribe.client_managed
+def place_calendar(win):
+    clock = _calendar["clock"]
+    if clock is None or "gsimplecal" not in (win.get_wm_class() or []):
+        return
+    screen = clock.bar.screen
+    x = screen.x + clock.offsetx + clock.width // 2 - win.width // 2
+    win.set_position_floating(x, screen.y + clock.bar.height + px(4))
+
+def wifi_text():
+    # "" when not on Wi-Fi: the widget disappears (Ethernet only, or Wi-Fi off)
+    try:
+        out = subprocess.run(["nmcli", "-t", "-f", "ACTIVE,SIGNAL,SSID", "device", "wifi", "list", "--rescan", "no"],
+                             capture_output=True, text=True, timeout=5).stdout
+    except Exception:
+        return ""
+    for line in out.splitlines():
+        active, signal, ssid = line.split(":", 2)
+        if active == "yes":
+            level = min(int(signal or 0) // 25, 3)
+            glyph = ["\U000f091f", "\U000f0922", "\U000f0925", "\U000f0928"][level]
+            return icon(glyph) + " " + pangocffi.markup_escape_text(ssid.replace("\\:", ":"))
+    return ""
+
+def gap():
+    return widget.Spacer(length=px(6))
+
+def corner_mark(box):
+    # dwm-style mark: workspace has windows
+    size = px(3)
+    box.drawer.set_source_rgb(box.text_colour)
+    box.drawer.ctx.rectangle(box.margin_x + px(3), box.margin_y + px(2), size, size)
+    box.drawer.ctx.fill()
+
+GROUP_RULES = [
+    GroupBoxRule(custom_draw=corner_mark).when(occupied=True),
+    GroupBoxRule(block_colour=ACCENT, text_colour=c["crust"]).when(screen=GroupBoxRule.SCREEN_THIS, focused=True),
+    GroupBoxRule(block_colour=c["surface2"], text_colour=c["text"]).when(screen=GroupBoxRule.SCREEN_THIS),
+    GroupBoxRule(block_border_colour=c["overlay1"], block_border_width=px(1), text_colour=c["text"]).when(screen=GroupBoxRule.SCREEN_OTHER),
+    GroupBoxRule(text_colour=c["text"]).when(occupied=True),
+    GroupBoxRule(text_colour=c["overlay0"]).when(occupied=False),
+]
+
 def make_bar(main):
-    # main = primary monitor: only it gets the tray (X11 allows a single system tray)
+    # main = primary monitor: only it gets the tray (X11 allows a single system tray) and the stats
+    left = [
+        widget.Image(filename="~/.config/qtile/Assets/launch_Icon.png", margin_x=px(9), margin_y=px(5),
+                     decorations=pill(), mouse_callbacks={"Button1": open_launcher}),   # CachyOS logo
+        gap(),
+        widget.GroupBox2(
+            font=FONT, fontsize=px(13), padding_x=px(7), margin_x=px(1), margin_y=px(7),
+            rules=GROUP_RULES, block_corner_radius=px(6), disable_drag=True, decorations=pill(),
+        ),
+        gap(),
+        *([widget.CurrentLayout(foreground=c["subtext0"], padding=px(10), decorations=pill())] if main else []),
+        widget.WindowName(format="{name}", empty_group_string="Desktop", max_chars=60,
+                          width=bar.CALCULATED, padding=px(10), decorations=pill()),
+    ]
+    clock = widget.Clock(format="%a %d %b - %H:%M", padding=px(12), decorations=pill())
+    clock.mouse_callbacks = {"Button1": lambda: open_calendar(clock)}
+    centre = [
+        widget.Spacer(),
+        clock,
+        gap(),
+        widget.Mpris2(format="{xesam:title} - {xesam:artist}", paused_text="Paused · {track}",
+                      no_metadata_text="", stopped_text="", max_chars=45, scroll=False,
+                      fmt=icon("\U000f075a") + " {}", padding=px(10), decorations=pill()),
+        widget.Spacer(),
+    ]
+    right = [
+        widget.TextBox(icon("\U000f08ae") + " " + os.environ.get("GPU_MODE", "?"), padding=px(10), decorations=pill()),
+        widget.CPU(format=icon("\uf4bc") + " {load_percent:.0f}%", decorations=pill(),
+                   mouse_callbacks={"Button1": open_btop}),
+        widget.Memory(format=icon("\uefc5") + " {MemPercent:.0f}%", padding=px(10), decorations=pill(),
+                      mouse_callbacks={"Button1": open_btop}),
+        gap(),
+        widget.PulseVolume(unmute_format=icon("\U000f057e") + " {volume}%", mute_format=icon("\U000f075f") + " mute",
+                           padding=px(10), decorations=pill()),
+        widget.Battery(format="{char} {percent:2.0%}", charge_char=icon("\U000f0084"), discharge_char=icon("\U000f0079"),
+                       full_char=icon("\U000f0079"), not_charging_char=icon("\U000f06a5"),
+                       empty_char=icon("\U000f008e", c["red"]), unknown_char=icon("\U000f0091"),
+                       show_short_text=False, update_interval=30, decorations=pill()),
+        widget.GenPollText(func=wifi_text, update_interval=10, padding=px(10), decorations=pill()),
+        gap(),
+        widget.Systray(icon_size=px(18), padding=px(6), decorations=pill()),
+        widget.StatusNotifier(   # SNI tray (Karere, libappindicator apps); Systray only does XEmbed
+            icon_size=px(18), padding=px(6), decorations=pill()),
+        gap(),
+        widget.TextBox(icon("\U000f0425"), fontsize=px(16), padding=px(10), decorations=pill(),
+                       mouse_callbacks={"Button1": lambda: qtile.spawn(os.path.expanduser("~/.local/bin/powermenu"))}),
+    ] if main else []
     return bar.Bar(
-            [   
-                widget.Spacer(
-                    length = px(18),
-                    background = '#033C4B',
-                ),
-                
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/launch_Icon.png',
-                    background = '#033C4B',
-                    mouse_callbacks = {'Button1': open_launcher},
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/6.png',
-                ),
-
-                widget.GroupBox(
-                    fontsize = px(16),
-                    borderwidth = 0,
-                    highlight_method = 'block',
-                    active = '#56D9C7', #Active workspaces circle color
-                    block_highlight_text_color = "#00F076", #Current workspace circle color
-                    highlight_color = '#4B427E',
-                    inactive = '#052A25', #Empty workspace circle
-                    foreground = '#046F5F',
-                    background = '#046F5F',
-                    this_current_screen_border = '#00361A', #Circle background color
-                    this_screen_border = '#52548D',
-                    other_current_screen_border = '#52548D',
-                    other_screen_border = '#52548D',
-                    urgent_border = '#52548D',
-                    rounded = True,
-                    disable_drag = True,
-                 ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/5.png',
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/2.png',
-                ),
-                
-                widget.CurrentLayout(
-                    background ='#046F5F',
-                    font = 'IBM Plex Mono Medium',
-                    fontsize = px(15),
-                    padding = 0,
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/5.png',                
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/2.png',
-                ),
-
-                widget.WindowName(
-                    background = '#046F5F',
-                    format = "{name}",
-                    font = 'IBM Plex Mono Medium',
-                    fontsize = px(14),
-                    empty_group_string = 'Desktop',
-                    padding = 0,
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/5.png',                
-                ),  
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/1.png',                
-                    background = '#52548D',
-                ),
-
-                widget.CPU(
-                    font = "IBM Plex Mono Medium",
-                    format='CPU:({load_percent:.1f}%/{freq_current}GHz)',
-                    fontsize = px(15),
-                    margin = 0,
-                    padding = 0,
-                    background = '#046F5F',
-                    mouse_callbacks = {'Button1': open_btop},
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/5.png',
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/2.png',                
-                    background = '#52548D',
-                ),  
-  
-                *([
-                widget.Systray(
-                    background = '#046F5F',
-                    icon_size = px(24),
-                    padding = px(3),
-                ),
-
-                widget.StatusNotifier(   # SNI tray (Karere, libappindicator apps); Systray only does XEmbed
-                    background = '#046F5F',
-                    icon_size = px(24),
-                    padding = px(3),
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/5.png',
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/2.png',                
-                    background = '#52548D',
-                ),
-                ] if main else []),
-
-                widget.Spacer(
-                    length = 0,
-                    background = '#046f5f',
-                ),  
-               
-                widget.Memory(
-                    format = 'RAM:({MemUsed:.0f}MB/{MemTotal:.0f}MB)',
-                    font = "IBM Plex Mono Medium",
-                    fontsize = px(15),
-                    padding = 0,
-                    background = '#046F5F',
-                    mouse_callbacks = {'Button1': open_btop},
-                ),
-
-                widget.Spacer(
-                    length = px(6),
-                    background = '#046f5f',
-                ),  
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/Bar-Icons/volume.svg',
-                    background = '#046F5F',
-                    margin_y = px(3),
-                    scale = True,
-                    mouse_callbacks = {'Button1': open_btop},
-                ),
-
-                widget.Spacer(
-                    length = px(4),
-                    background = '#046f5f',
-                ), 
-                
-                widget.PulseVolume(
-                    font= 'IBM Plex Mono Medium',
-                    fontsize = px(15),
-                    padding = 0,
-                    background = '#046F5F',
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/5.png',
-                ),                
-
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/1.png',                
-                    background = '#4B427E',
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/Bar-Icons/calendar.svg',
-                    background = '#046F5F',
-                    margin_y = px(3),
-                    scale = True,
-                ),
-
-                widget.Spacer(
-                    length = px(6),
-                    background = '#046f5f',
-                ), 
-        
-                widget.Clock(
-                    format = '%d/%m/%y ', #Here you can change between USA or another timezone
-                    background = '#046f5f',
-                    font = "IBM Plex Mono Medium",
-                    fontsize = px(15),
-                    padding = 0,
-                ),
-
-                widget.Image(
-                    filename = '~/.config/qtile/Assets/Bar-Icons/clock.svg',
-                    background = '#046F5F',
-                    margin_y = px(3),
-                    margin_x = px(5),
-                    scale = True,
-                ),
-
-                widget.Clock(
-                    format = '%H:%M', 
-                    background = '#046f5f',
-                    font = "IBM Plex Mono Medium",
-                    fontsize = px(15),
-                    padding = 0,
-                ),
-
-                widget.Spacer(
-                    length = px(18),
-                    background = '#046f5f',
-                ),
-            ],
-            px(30),  # Bar size (all axis)
-            margin = [0,px(8),px(6),px(8)] # Bar margin (Top,Right,Bottom,Left)
-        )
+        [widget.Spacer(length=px(6)), *left, *centre, *right, widget.Spacer(length=px(6))],
+        px(32),
+        background=c["base"],
+    )
 
 
 # One screen per monitor (wallpaper + bar on all, tray on the xrandr primary).
@@ -535,6 +455,7 @@ floating_layout = layout.Floating(
         Match(wm_class="ssh-askpass"),  # ssh-askpass
         Match(title="branchdialog"),  # gitk
         Match(title="pinentry"),  # GPG key password entry
+        Match(wm_class="gsimplecal"),  # bar clock calendar
     ]
 )
 

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Qtile bar power button → rofi menu (scaled like the launcher: Xft.dpi 192 on the laptop alone)
+dpi=$(xrdb -query 2>/dev/null | awk '/^Xft.dpi:/ {print int($2)}')
+dpi=${dpi:-96}
+choice=$(printf '%s\n' "󰍃  Log out" "󰒲  Suspend" "󰜉  Reboot" "󰐥  Shut down" |
+    rofi -dmenu -i -no-custom -p power -dpi "$dpi" -theme rounded-green-dark \
+        -theme-str "window { width: $((300 * dpi / 96))px; } listview { lines: 4; }")
+case "$choice" in
+    *"Log out")   qtile cmd-obj -o cmd -f shutdown ;;
+    *Suspend)     systemctl suspend ;;
+    *Reboot)      systemctl reboot ;;
+    *"Shut down") systemctl poweroff ;;
+esac
