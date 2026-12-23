@@ -1,0 +1,28 @@
+# Clipboard history daemon (started by Qtile autostart). Only non-defaults; paths default to
+# $XDG_CACHE_HOME/clipcat (history, kept across reboots) and $XDG_RUNTIME_DIR (socket, pid)
+daemonize = true
+max_history = 50
+clear_history_on_start = false
+# false: mouse selection (middle-click paste) and Ctrl+C clipboard stay separate (X11 default)
+synchronize_selection_with_clipboard = false
+
+[watcher]
+enable_clipboard = true
+# mouse selections (primary) not recorded: selecting text in Brave etc. isn't a copy.
+# kitty copies its selections to the clipboard instead (copy_on_select), so those are recorded
+enable_primary = false
+# password managers tag secrets with this MIME type (1Password app, Quick Access, browser extension)
+sensitive_mime_types = ["x-kde-passwordManagerHint"]
+capture_image = true
+
+[grpc]
+# local socket only: no TCP listener on 127.0.0.1:45045
+enable_http = false
+enable_local_socket = true
+
+[metrics]
+enable = false
+
+[log]
+emit_journald = true
+level = "INFO"

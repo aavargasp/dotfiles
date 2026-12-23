@@ -12,6 +12,7 @@ eval $(gnome-keyring-daemon --start)
 $HOME/.local/bin/dock-lid &   # docked: closing the lid doesn't suspend
 nm-applet &
 blueman-applet &
+clipcatd   # clipboard history (daemonizes itself; skips 1Password secrets)
 thunar --daemon &   # removable-media automount (thunar-volman); Qtile ignores ~/.config/autostart
 1password --silent &   # tray only; needed for SSH agent + git signing
 

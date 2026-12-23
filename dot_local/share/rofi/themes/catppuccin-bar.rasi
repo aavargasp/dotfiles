@@ -1,0 +1,92 @@
+/* Catppuccin Mocha, blue accent — matches the Qtile bar (colors.py, Meslo Bold)
+ * sizes in em: they follow the font, which rofi scales with -dpi (2x on the laptop alone) */
+* {
+    base:     #1e1e2e;
+    crust:    #11111b;
+    surface0: #313244;
+    surface1: #45475a;
+    overlay0: #6c7086;
+    subtext0: #a6adc8;
+    text:     #cdd6f4;
+    accent:   #89b4fa;
+
+    font:             "MesloLGS Nerd Font Mono Bold 10";
+    background-color: transparent;
+    text-color:       @text;
+    margin:  0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location:         center;
+    width:            46em;
+    border:           2px;
+    border-color:     @surface1;
+    border-radius:    0.8em;
+    background-color: @base;
+}
+
+mainbox {
+    padding:  0.9em;
+    spacing:  0.8em;
+    children: [ inputbar, message, listview, mode-switcher ];
+}
+
+inputbar {
+    background-color: @surface0;
+    border-radius:    0.6em;
+    padding:          0.6em 1em;
+    spacing:          0.8em;
+    children:         [ prompt, entry ];
+}
+prompt { text-color: @accent; }
+entry {
+    placeholder:       "Search";
+    placeholder-color: @overlay0;
+}
+
+message {
+    background-color: @surface0;
+    border-radius:    0.6em;
+}
+textbox { padding: 0.5em 1em; }
+
+listview {
+    lines:        10;
+    columns:      1;
+    fixed-height: true;
+    spacing:      0.25em;
+    scrollbar:    false;
+}
+element {
+    padding:       0.5em 1em;
+    spacing:       0.8em;
+    border-radius: 0.6em;
+}
+element normal active { text-color: @accent; }
+element selected normal, element selected active {
+    background-color: @accent;
+    text-color:       @crust;
+}
+element-icon {
+    size:           1.4em;
+    vertical-align: 0.5;
+}
+element-text {
+    text-color:     inherit;
+    vertical-align: 0.5;
+}
+
+/* apps / run / windows tabs: Ctrl+Tab cycles */
+mode-switcher { spacing: 0.5em; }
+button {
+    padding:          0.4em;
+    border-radius:    0.6em;
+    background-color: @surface0;
+    text-color:       @subtext0;
+}
+button selected {
+    background-color: @accent;
+    text-color:       @crust;
+}

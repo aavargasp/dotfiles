@@ -1,1 +1,11 @@
-@import "/usr/share/rofi/themes/solarized_alternate.rasi"
+configuration {
+    modi:                "drun,run,window";   /* Ctrl+Tab switches; Alt+Tab opens on windows (Qtile key) */
+    show-icons:          true;
+    display-drun:        "apps";
+    display-run:         "run";
+    display-window:      "windows";
+    drun-display-format: "{name}";
+    window-format:       "{w}  ·  {t}";   /* workspace · title */
+}
+
+@theme "catppuccin-bar"

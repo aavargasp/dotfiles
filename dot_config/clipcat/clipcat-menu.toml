@@ -1,0 +1,10 @@
+# Super+Shift+C (Qtile passes -dpi); look comes from the rofi theme (catppuccin-bar)
+finder = "rofi"
+preview_length = 80
+
+[rofi]
+line_length = 100
+menu_length = 10
+menu_prompt = "clipboard"
+extra_arguments = []
+show_source_prefix = false

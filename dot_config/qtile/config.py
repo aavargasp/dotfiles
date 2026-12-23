@@ -54,8 +54,10 @@ DPI = ui_dpi()
 def px(n):
     return round(n * DPI / 96)
 
-# rofi theme sizes are in px, so the window width needs scaling next to -dpi (fonts)
-ROFI = f"rofi -dpi {DPI} -theme rounded-green-dark -theme-str 'window {{ width: {px(480)}px; }}' -show drun"
+# rofi theme (catppuccin-bar) sizes are in em, so -dpi scales everything
+ROFI = f"rofi -dpi {DPI} -show drun"
+ROFI_WINDOWS = f"rofi -dpi {DPI} -show window"
+CLIPBOARD = ["clipcat-menu", f"--rofi-extra-arguments=-dpi,{DPI}"]   # "=": else -dpi is read as its own option; clipcatd: Qtile autostart
 
 
 mod = "mod4" #aka Windows key
@@ -144,7 +146,9 @@ keys = [
     Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
-    Key([mod1], "Space", lazy.spawn(ROFI), desc="Spawn a command using a prompt widget"),
+    Key([mod1], "Space", lazy.spawn(ROFI), desc="Launcher: apps / run / windows (Ctrl+Tab)"),
+    Key([mod1], "Tab", lazy.spawn(ROFI_WINDOWS), desc="Window switcher (all workspaces)"),
+    Key([mod, "shift"], "c", lazy.spawn(CLIPBOARD), desc="Clipboard history"),
 
 
 ##CUSTOM

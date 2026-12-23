@@ -10,6 +10,7 @@
 .config/brave-flags-*.conf
 .config/wired
 .config/flameshot
+.config/clipcat
 .config/gsimplecal
 .config/rofi
 .local/share/rofi
