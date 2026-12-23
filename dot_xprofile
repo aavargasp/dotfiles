@@ -15,7 +15,12 @@ ln -sf "gpu-$gpu.conf" "$HOME/.config/mpv/gpu.conf"
 ln -sf "brave-flags-$gpu.conf" "$HOME/.config/brave-flags.conf"
 
 # apply the monitor layout + primary before Qtile starts (Qtile puts the tray on the primary)
+# NVIDIA mode: the desktop can't be resized while the laptop panel (PRIME sink) runs unscaled → panel off first
+if [ "$gpu" = nvidia ] && [ -n "$(autorandr --detected)" ]; then
+    xrandr --output eDP-1-1 --off 2>/dev/null   # turns off; only its desktop shrink fails (BadMatch)
+fi
 autorandr --change
+xrandr --query | grep -Eq '^eDP[^ ]* connected (primary )?[0-9]' || xrandr --auto   # never leave the panel off
 
 # laptop panel alone in 4K mode → 2x scale. Otherwise 96: external monitors share X11's single DPI,
 # and the panel's Full HD 240 Hz mode is already readable at 1x
