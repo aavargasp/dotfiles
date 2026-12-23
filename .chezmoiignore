@@ -12,6 +12,7 @@
 .config/flameshot
 .config/rofi
 .local/share/rofi
+.local/bin/claude-desktop
 .local/bin/dock-lid
 .local/bin/gpu-mode
 .local/bin/mpv
