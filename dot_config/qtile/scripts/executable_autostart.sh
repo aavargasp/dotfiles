@@ -1,8 +1,11 @@
 #!/bin/bash
 
 # picom.conf = Intel-safe (xrender, no blur/corners/fade); NVIDIA renders the desktop → full effects
+# corner radius 8px like the bar pills, doubled at 2x (Xft.dpi 192 on the laptop alone)
+dpi=$(xrdb -query 2>/dev/null | awk '/^Xft.dpi:/ {print int($2)}')
+radius=$((8 * ${dpi:-96} / 96))
 if [ "$GPU_MODE" = nvidia ]; then
-    picom --daemon --config $HOME/.config/qtile/scripts/picom.conf --backend glx --corner-radius 13 --blur-method dual_kawase --blur-strength 9 --fading &
+    picom --daemon --config $HOME/.config/qtile/scripts/picom.conf --backend glx --corner-radius $radius --blur-method dual_kawase --blur-strength 9 --fading &
 else
     picom --daemon --config $HOME/.config/qtile/scripts/picom.conf &
 fi

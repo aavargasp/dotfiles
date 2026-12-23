@@ -197,52 +197,22 @@ for i in groups:
 
 ###𝙇𝙖𝙮𝙤𝙪𝙩###
 
+# windows: 2px borders (blue accent focused, almost invisible unfocused), 6px gaps everywhere:
+# each window keeps GAP around it (GAP+GAP between windows) and the screen/bar add GAP (see make_bar, Screen)
+GAP = px(3)
+BORDERS = dict(
+    border_focus=ACCENT, border_normal=mocha["base"],
+    border_width=px(2), margin=GAP,
+)
+
 layouts = [
-    layout.Columns(
-        margin = 0,
-        border_focus = '#00DC6C',
-        border_normal = '#1F1D2E', 
-        border_width = px(3),
-    ),
-    
-    layout.Max(
-        border_focus = '#00DC6C',
-        border_normal = '#1F1D2E',
-        margin = 0,
-        border_width = 0,
-    ),
-    
-    layout.Floating(
-        border_focus = '#00DC6C',
-        border_normal = '#1F1D2E',
-        margin = 0,
-        border_width = px(3),
-    ),
-    # Try more layouts by unleashing below layouts
-   #  layout.Stack(num_stacks=2),
-   #  layout.Bsp(),
-     layout.Matrix(
-        border_focus = '#00DC6C',
-        border_normal = '#1F1D2E',
-        margin = 0,
-        border_width = px(3),
-    ),
-     
-    layout.MonadWide(
-        border_focus = '#00DC6C',
-        border_normal = '#1F1D2E',
-        margin = 0,
-        border_width = px(3),
-    ),
-    layout.Tile(
-        border_focus = '#00DC6C',
-        border_normal = '#1F1D2E',
-        margin = 0,
-        border_width = px(3),
-    ),
-   #  layout.TreeTab(),
-   #  layout.VerticalTile(),
-   #  layout.Zoomy(),
+    layout.Columns(**BORDERS, border_focus_stack=ACCENT, border_normal_stack=mocha["base"],
+                   border_on_single=False),
+    layout.Max(margin=GAP, border_width=0),
+    layout.Floating(**BORDERS),
+    layout.Matrix(**BORDERS),
+    layout.MonadWide(**BORDERS),
+    layout.Tile(**BORDERS),
 ]
 
 
@@ -392,6 +362,7 @@ def make_bar(main):
         [widget.Spacer(length=px(6)), *left, *centre, *right, widget.Spacer(length=px(6))],
         px(32),
         background=c["base"],
+        margin=[0, 0, GAP, 0],   # window gap below the bar (wallpaper shows through)
     )
 
 
@@ -429,7 +400,8 @@ def generate_screens(outputs):
             _screens[port].finalize_gaps()   # primary moved: drop the old bar ourselves
             del _screens[port]
         if port not in _screens:
-            _screens[port] = Screen(top=make_bar(main), wallpaper=WALLPAPER, wallpaper_mode="fill")
+            _screens[port] = Screen(top=make_bar(main), left=bar.Gap(GAP), right=bar.Gap(GAP), bottom=bar.Gap(GAP),
+                                    wallpaper=WALLPAPER, wallpaper_mode="fill")
             _roles[port] = main
         result.append(_screens[port])
     return result
@@ -447,9 +419,9 @@ follow_mouse_focus = True
 bring_front_click = False
 cursor_warp = False #This basically puts your mouse in the center on the screen after you switch to another workspace
 floating_layout = layout.Floating(
-	border_focus='#00DC6C',
-	border_normal='#1F1D2E',
-	border_width=px(3),
+    border_focus=ACCENT,
+    border_normal=mocha["base"],
+    border_width=px(2),
     float_rules=[
         # Run the utility of `xprop` to see the wm class and name of an X client.
         *layout.Floating.default_float_rules,
