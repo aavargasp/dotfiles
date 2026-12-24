@@ -31,4 +31,5 @@
 .config/vesktop
 .config/lazygit
 .config/k9s
+.config/zed
 {{- end }}
