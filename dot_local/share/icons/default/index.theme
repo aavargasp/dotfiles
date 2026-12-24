@@ -1,0 +1,3 @@
+# default X cursor (root window, non-GTK apps); size: Xcursor.size in ~/.xprofile
+[Icon Theme]
+Inherits=catppuccin-mocha-dark-cursors

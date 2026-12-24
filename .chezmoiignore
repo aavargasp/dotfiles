@@ -11,6 +11,8 @@
 .config/dunst
 .config/flameshot
 .config/clipcat
+.config/gtk-3.0
+.config/gtk-4.0
 .config/gsimplecal
 .config/rofi
 .local/share/rofi

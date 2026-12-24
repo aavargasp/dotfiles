@@ -28,4 +28,7 @@ xrandr --query | grep -Eq '^eDP[^ ]* connected (primary )?[0-9]' || xrandr --aut
 screens=$(xrandr --query | grep ' connected')
 if [ "$(echo "$screens" | wc -l)" = 1 ] && echo "$screens" | grep -q ' 3840x'; then
     echo 'Xft.dpi: 192' | xrdb -merge
+    cursor=48
 fi
+# cursor: unset size = picked from the monitors' physical DPI (huge) → 24, 48 at 2x
+printf 'Xcursor.theme: catppuccin-mocha-dark-cursors\nXcursor.size: %s\n' "${cursor:-24}" | xrdb -merge

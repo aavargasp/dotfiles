@@ -31,6 +31,7 @@
     min_icon_size = 32
     max_icon_size = 64
     enable_recursive_icon_lookup = true
+    icon_theme = "Colloid-Catppuccin-Dark, Adwaita"   # same as GTK; Adwaita fallback
 
     # progress bar (notify-send -h int:value:N), e.g. volume/brightness popups
     progress_bar = true

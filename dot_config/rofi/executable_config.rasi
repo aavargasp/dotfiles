@@ -1,6 +1,7 @@
 configuration {
     modi:                "drun,run,window";   /* Ctrl+Tab switches; Alt+Tab opens on windows (Qtile key) */
     show-icons:          true;
+    icon-theme:          "Colloid-Catppuccin-Dark";   /* same as GTK (gsettings icon-theme) */
     display-drun:        "apps";
     display-run:         "run";
     display-window:      "windows";
