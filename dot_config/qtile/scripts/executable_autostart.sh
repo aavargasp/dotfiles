@@ -10,7 +10,10 @@ else
     picom --daemon --config $HOME/.config/qtile/scripts/picom.conf &
 fi
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
-/usr/bin/wired &
+# notifications: dunst scale from Xft.dpi (its auto mode reads physical DPI instead)
+mkdir -p "$HOME/.config/dunst/dunstrc.d"
+printf '[global]\n    scale = %s\n' "$(( ${dpi:-96} / 96 ))" > "$HOME/.config/dunst/dunstrc.d/50-scale.conf"
+dunst &
 eval $(gnome-keyring-daemon --start) 
 $HOME/.local/bin/dock-lid &   # docked: closing the lid doesn't suspend
 nm-applet &

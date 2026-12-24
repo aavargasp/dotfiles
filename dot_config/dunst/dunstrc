@@ -1,0 +1,81 @@
+# Notifications (dunst, started by Qtile autostart) — Catppuccin Mocha, blue accent, matches bar/rofi
+[global]
+    # screen with keyboard focus; top-right under the bar, 6px from the edge (window gap)
+    follow = keyboard
+    origin = top-right
+    offset = (6, 38)
+    # 1x here; autostart writes dunstrc.d/50-scale.conf from Xft.dpi (2x on the laptop panel alone).
+    # scale = 0 (auto) uses the monitors' physical DPI → 2x even docked
+    scale = 1
+    width = 400
+    height = (0, 300)
+    notification_limit = 5
+    gap_size = 6
+
+    # size in px: points would follow the monitors' physical DPI (too big); scale doubles it at 2x
+    font = MesloLGS Nerd Font Mono Bold 13px
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    word_wrap = yes
+    ellipsize = middle
+    show_age_threshold = 60
+
+    frame_width = 2
+    corner_radius = 8
+    padding = 10
+    horizontal_padding = 12
+    text_icon_padding = 12
+
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 64
+    enable_recursive_icon_lookup = true
+
+    # progress bar (notify-send -h int:value:N), e.g. volume/brightness popups
+    progress_bar = true
+    progress_bar_frame_width = 1   # outline (frame colour) shows the empty part
+    progress_bar_corner_radius = 4
+    progress_bar_min_width = 376
+    progress_bar_max_width = 376   # width 400 - 2x12 padding: full width
+    highlight = "#89b4fa"
+
+    history_length = 20
+    sticky_history = yes
+
+    # left click: open the app (default action) and close; middle: close; right: close all
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_current
+    mouse_right_click = close_all
+    dmenu = /usr/bin/rofi -dmenu -p action
+    browser = /usr/bin/xdg-open
+
+    background = "#1e1e2e"
+    foreground = "#cdd6f4"
+
+[urgency_low]
+    frame_color = "#6c7086"
+    timeout = 10
+
+[urgency_normal]
+    frame_color = "#89b4fa"
+    timeout = 10
+
+# critical (e.g. battery empty) stays until dismissed
+[urgency_critical]
+    frame_color = "#f38ba8"
+    highlight = "#f38ba8"
+    timeout = 0
+
+# Spotify sends no icon or cover (current Linux client) → its logo
+[spotify]
+    appname = Spotify
+    new_icon = /usr/share/icons/hicolor/128x128/apps/spotify-launcher.png
+
+# volume/brightness popups (~/.local/bin/osd): one line + bar, short, not kept in history
+[osd]
+    appname = osd
+    format = "%b"
+    timeout = 2
+    history_ignore = yes
+    frame_color = "#89b4fa"

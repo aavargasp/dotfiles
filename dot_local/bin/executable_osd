@@ -1,0 +1,33 @@
+#!/bin/sh
+# Volume/brightness keys (Qtile): change it, then show a dunst popup with a progress bar.
+# Same stack tag → each popup replaces the previous one. Usage: osd vol-up|vol-down|vol-mute|bright-up|bright-down
+ICONS="Symbols Nerd Font"
+ACCENT="#89b4fa"; MUTED="#6c7086"
+# laptop panel is wired to the Intel GPU in both modes; brightnessctl would pick nvidia_0 (does nothing)
+BACKLIGHT=intel_backlight
+
+show() {   # $1 glyph, $2 label, $3 percent, $4 bar colour
+    notify-send -a osd -u low -h string:x-dunst-stack-tag:osd -h "int:value:$3" -h "string:hlcolor:$4" \
+        "$2" "<span font_family='$ICONS' foreground='$4'>$1</span>  <b>$2  $3%</b>"   # markup only works in the body
+}
+
+case "$1" in
+    vol-up)      pactl set-sink-mute @DEFAULT_SINK@ 0; pactl set-sink-volume @DEFAULT_SINK@ +5% ;;
+    vol-down)    pactl set-sink-volume @DEFAULT_SINK@ -5% ;;
+    vol-mute)    pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+    bright-up)   brightnessctl -q -d "$BACKLIGHT" set 5%+ ;;
+    bright-down) brightnessctl -q -d "$BACKLIGHT" -n1 set 5%- ;;   # -n1: never fully off
+    *) echo "usage: osd vol-up|vol-down|vol-mute|bright-up|bright-down" >&2; exit 1 ;;
+esac
+
+case "$1" in
+    vol-*)
+        vol=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d %)
+        if pactl get-sink-mute @DEFAULT_SINK@ | grep -q yes; then
+            show "󰝟" "Muted" "$vol" "$MUTED"
+        else
+            show "󰕾" "Volume" "$vol" "$ACCENT"
+        fi ;;
+    bright-*)
+        show "󰃟" "Brightness" "$(brightnessctl -m -d "$BACKLIGHT" | cut -d, -f4 | tr -d %)" "$ACCENT" ;;
+esac

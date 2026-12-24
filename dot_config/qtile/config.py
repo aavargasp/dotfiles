@@ -57,6 +57,7 @@ def px(n):
 # rofi theme (catppuccin-bar) sizes are in em, so -dpi scales everything
 ROFI = f"rofi -dpi {DPI} -show drun"
 ROFI_WINDOWS = f"rofi -dpi {DPI} -show window"
+OSD = os.path.expanduser("~/.local/bin/osd")   # volume/brightness popups (dunst)
 CLIPBOARD = ["clipcat-menu", f"--rofi-extra-arguments=-dpi,{DPI}"]   # "=": else -dpi is read as its own option; clipcatd: Qtile autostart
 
 
@@ -149,17 +150,19 @@ keys = [
     Key([mod1], "Space", lazy.spawn(ROFI), desc="Launcher: apps / run / windows (Ctrl+Tab)"),
     Key([mod1], "Tab", lazy.spawn(ROFI_WINDOWS), desc="Window switcher (all workspaces)"),
     Key([mod, "shift"], "c", lazy.spawn(CLIPBOARD), desc="Clipboard history"),
+    Key([mod], "grave", lazy.spawn("dunstctl history-pop"), desc="Show last notification again"),
+    Key([mod, "shift"], "grave", lazy.spawn("dunstctl close-all"), desc="Close all notifications"),
 
 
 ##CUSTOM
-    Key([], "XF86AudioRaiseVolume", lazy.spawn("pactl set-sink-volume 0 +1%"), desc='Volume Up'),
-    Key([], "XF86AudioLowerVolume", lazy.spawn("pactl set-sink-volume 0 -1%"), desc='volume down'),
-    Key([], "XF86AudioMute", lazy.spawn("pactl set-sink-mute @DEFAULT_SINK@ toggle"), desc='Volume Mute'),
+    Key([], "XF86AudioRaiseVolume", lazy.spawn(f"{OSD} vol-up"), desc='Volume Up'),
+    Key([], "XF86AudioLowerVolume", lazy.spawn(f"{OSD} vol-down"), desc='volume down'),
+    Key([], "XF86AudioMute", lazy.spawn(f"{OSD} vol-mute"), desc='Volume Mute'),
     Key([], "XF86AudioPlay", lazy.spawn("playerctl play-pause"), desc='playerctl'),
     Key([], "XF86AudioPrev", lazy.spawn("playerctl previous"), desc='playerctl'),
     Key([], "XF86AudioNext", lazy.spawn("playerctl next"), desc='playerctl'),
-    Key([], "XF86MonBrightnessUp", lazy.spawn("brightnessctl s 5%+"), desc='brightness UP'),
-    Key([], "XF86MonBrightnessDown", lazy.spawn("brightnessctl s 5%-"), desc='brightness Down'),
+    Key([], "XF86MonBrightnessUp", lazy.spawn(f"{OSD} bright-up"), desc='brightness UP'),
+    Key([], "XF86MonBrightnessDown", lazy.spawn(f"{OSD} bright-down"), desc='brightness Down'),
     
 ##Misc keybinds
     Key([], "Print", lazy.spawn("flameshot gui"), desc='Screenshot'),
