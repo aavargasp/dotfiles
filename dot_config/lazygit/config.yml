@@ -27,3 +27,7 @@ gui:
       - '#cdd6f4'
     authorColors:
       '*': '#b4befe'
+
+# updates come from pacman, not lazygit itself (no "update available" popups)
+update:
+  method: never
