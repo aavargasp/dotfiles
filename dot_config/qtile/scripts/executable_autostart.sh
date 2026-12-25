@@ -12,6 +12,14 @@ else
     picom --daemon --config $HOME/.config/qtile/scripts/picom.conf &
 fi
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+# GTK widgets/icons at 2x (laptop panel alone): XSETTINGS window scale, read only by GTK.
+# Not GDK_SCALE: Chromium/Electron apps read it too and end up at 4x (they already scale from Xft.dpi)
+if [ "${dpi:-96}" -ge 192 ]; then
+    conf="$XDG_RUNTIME_DIR/xsettingsd.conf"
+    printf 'Gdk/WindowScalingFactor 2\nGdk/UnscaledDPI %s\nXft/DPI %s\n' $((96 * 1024)) $((dpi * 1024)) > "$conf"
+    xsettingsd -c "$conf" &
+fi
+
 # notifications: dunst scale from Xft.dpi (its auto mode reads physical DPI instead);
 # scale doesn't enlarge a px font → font size scaled here too (13px like the bar)
 mkdir -p "$HOME/.config/dunst/dunstrc.d"
