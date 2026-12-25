@@ -22,6 +22,8 @@
 .local/bin/gpu-mode
 .local/bin/mpv
 .local/bin/osd
+.local/bin/limine-splash
+.local/share/limine
 .local/bin/powermenu
 .local/bin/subl
 .local/share/applications/sublime_text.desktop

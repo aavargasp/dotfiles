@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Limine boot splash from any image: trim black bars, crop to the laptop panel ratio, dim toward Mocha base.
+
+Writes ~/.local/share/limine/splash.png (chezmoi-tracked) and prints the root commands to install it.
+/boot is never touched here: with Secure Boot config enrollment the wallpaper line needs the file's
+BLAKE2B hash, and limine.conf changes need `sudo limine-update`.
+
+usage: limine-splash IMAGE [--dim 65] [--align left|center|right] [--ratio 16:10]
+"""
+import argparse
+import hashlib
+import os
+import sys
+
+from PIL import Image
+
+BASE = (30, 30, 46)   # Catppuccin Mocha base
+OUT = os.path.expanduser("~/.local/share/limine/splash.png")
+
+p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+p.add_argument("image")
+p.add_argument("--dim", type=int, default=65, help="percent blended toward Mocha base (default 65)")
+p.add_argument("--align", choices=["left", "center", "right"], default="center",
+               help="which part to keep when cropping a wider image (default center)")
+p.add_argument("--ratio", default="16:10", help="target ratio, laptop panel 3840x2400 (default 16:10)")
+a = p.parse_args()
+
+im = Image.open(a.image).convert("RGB")
+print(f"source  {a.image}  {im.width}x{im.height}")
+
+# black bars baked into the image (letterboxing): drop edge rows/columns that are all near-black
+gray = im.convert("L")
+rows = [y for y in range(im.height) if gray.crop((0, y, im.width, y + 1)).getextrema()[1] > 20]
+cols = [x for x in range(im.width) if gray.crop((x, 0, x + 1, im.height)).getextrema()[1] > 20]
+if not rows or not cols:
+    sys.exit("image is (nearly) all black")
+box = (cols[0], rows[0], cols[-1] + 1, rows[-1] + 1)
+if box != (0, 0, im.width, im.height):
+    im = im.crop(box)
+    print(f"bars    trimmed → {im.width}x{im.height}")
+
+rw, rh = (int(n) for n in a.ratio.split(":"))
+if im.width * rh > im.height * rw:    # too wide → cut width
+    w = im.height * rw // rh
+    x = {"left": 0, "center": (im.width - w) // 2, "right": im.width - w}[a.align]
+    im = im.crop((x, 0, x + w, im.height))
+elif im.width * rh < im.height * rw:  # too tall → cut height, centred
+    h = im.width * rh // rw
+    y = (im.height - h) // 2
+    im = im.crop((0, y, im.width, y + h))
+print(f"crop    {a.ratio} ({a.align}) → {im.width}x{im.height}")
+if im.width < 3840:
+    print(f"note    {im.width} px wide < 3840 panel: Limine stretches it (softer)")
+
+im = Image.blend(im, Image.new("RGB", im.size, BASE), a.dim / 100)
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+im.save(OUT, optimize=True)
+digest = hashlib.blake2b(open(OUT, "rb").read()).hexdigest()
+print(f"dim     {a.dim}% → {OUT} ({os.path.getsize(OUT) // 1024} KiB)")
+print(f"blake2b {digest}")
+
+print(f"""
+# back up in chezmoi:
+chezmoi add {OUT}
+
+# install (root), then check the line and re-enroll:
+sudo cp /boot/limine.conf /boot/limine.conf.bak
+sudo install -m 644 {OUT} /boot/limine-splash.png
+sudo sed -i 's|^wallpaper: .*|wallpaper: boot():/limine-splash.png#{digest}|' /boot/limine.conf
+sudo grep '^wallpaper:' /boot/limine.conf
+sudo limine-update""")
