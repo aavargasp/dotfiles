@@ -12,7 +12,7 @@
     notification_limit = 5
     gap_size = 6
 
-    # size in px: points would follow the monitors' physical DPI (too big); scale doubles it at 2x
+    # size in px: points would follow the monitors' physical DPI (too big); autostart's drop-in sets 26px at 2x
     font = MesloLGS Nerd Font Mono Bold 13px
     markup = full
     format = "<b>%s</b>\n%b"

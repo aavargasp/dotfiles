@@ -1,18 +1,22 @@
 #!/bin/bash
 
-# picom.conf = Intel-safe (xrender, no blur/corners/fade); NVIDIA renders the desktop → full effects
+# picom.conf = plain (xrender, no blur/corners/fade), only for Intel driving external monitors (iGPU saturates).
+# Effects when NVIDIA renders, or Intel with the laptop panel alone (measured 2026-12-25: no extra battery draw)
 # corner radius 8px like the bar pills, doubled at 2x (Xft.dpi 192 on the laptop alone)
 dpi=$(xrdb -query 2>/dev/null | awk '/^Xft.dpi:/ {print int($2)}')
 radius=$((8 * ${dpi:-96} / 96))
-if [ "$GPU_MODE" = nvidia ]; then
+screens=$(xrandr --query | grep -c ' connected')
+if [ "$GPU_MODE" = nvidia ] || [ "$screens" = 1 ]; then
     picom --daemon --config $HOME/.config/qtile/scripts/picom.conf --backend glx --corner-radius $radius --blur-method dual_kawase --blur-strength 9 --fading &
 else
     picom --daemon --config $HOME/.config/qtile/scripts/picom.conf &
 fi
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
-# notifications: dunst scale from Xft.dpi (its auto mode reads physical DPI instead)
+# notifications: dunst scale from Xft.dpi (its auto mode reads physical DPI instead);
+# scale doesn't enlarge a px font → font size scaled here too (13px like the bar)
 mkdir -p "$HOME/.config/dunst/dunstrc.d"
-printf '[global]\n    scale = %s\n' "$(( ${dpi:-96} / 96 ))" > "$HOME/.config/dunst/dunstrc.d/50-scale.conf"
+s=$(( ${dpi:-96} / 96 ))
+printf '[global]\n    scale = %s\n    font = MesloLGS Nerd Font Mono Bold %spx\n' "$s" "$(( 13 * s ))" > "$HOME/.config/dunst/dunstrc.d/50-scale.conf"
 dunst &
 eval $(gnome-keyring-daemon --start) 
 $HOME/.local/bin/dock-lid &   # docked: closing the lid doesn't suspend
