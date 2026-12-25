@@ -356,7 +356,12 @@ def make_bar(main):
         gap(),
         widget.Systray(icon_size=px(18), padding=px(6), decorations=pill()),
         widget.StatusNotifier(   # SNI tray (Karere, libappindicator apps); Systray only does XEmbed
-            icon_size=px(18), padding=px(6), decorations=pill()),
+            icon_size=px(18), padding=px(6), decorations=pill(),
+            # right-click menus are drawn by qtile-extras: fixed small sizes/grey by default
+            menu_font=FONT, menu_fontsize=px(13), menu_icon_size=px(16), highlight_radius=px(6),
+            menu_width=px(240), menu_offset_y=px(4), menu_border_width=px(2), menu_border=ACCENT,
+            menu_background=c["base"], menu_foreground=c["text"], menu_foreground_disabled=c["overlay0"],
+            menu_foreground_highlighted=c["crust"], highlight_colour=ACCENT, separator_colour=c["surface1"]),
         gap(),
         widget.TextBox(icon("\U000f0425"), fontsize=px(16), padding=px(10), decorations=pill(),
                        mouse_callbacks={"Button1": lambda: qtile.spawn(os.path.expanduser("~/.local/bin/powermenu"))}),

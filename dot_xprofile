@@ -30,5 +30,8 @@ if [ "$(echo "$screens" | wc -l)" = 1 ] && echo "$screens" | grep -q ' 3840x'; t
     echo 'Xft.dpi: 192' | xrdb -merge
     cursor=48
 fi
+# Qt apps follow the GTK theme/icons/font (built into Qt; Kvantum would be the alternative if Qt apps grow)
+export QT_QPA_PLATFORMTHEME=gtk3
+
 # cursor: unset size = picked from the monitors' physical DPI (huge) → 24, 48 at 2x
 printf 'Xcursor.theme: catppuccin-mocha-dark-cursors\nXcursor.size: %s\n' "${cursor:-24}" | xrdb -merge
