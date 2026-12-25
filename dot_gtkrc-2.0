@@ -1,6 +1,6 @@
 # GTK 2 (no GTK 2 apps installed; kept in line with gtk-3.0/settings.ini, fastfetch reads it)
 gtk-theme-name="Colloid-Dark-Catppuccin"
 gtk-icon-theme-name="Colloid-Catppuccin-Dark"
-gtk-font-name="Inter 11"
+gtk-font-name="Inter 10"
 gtk-cursor-theme-name="catppuccin-mocha-dark-cursors"
 gtk-cursor-theme-size=24

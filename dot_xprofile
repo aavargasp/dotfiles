@@ -29,6 +29,8 @@ screens=$(xrandr --query | grep ' connected')
 if [ "$(echo "$screens" | wc -l)" = 1 ] && echo "$screens" | grep -q ' 3840x'; then
     echo 'Xft.dpi: 192' | xrdb -merge
     cursor=48
+    # GTK scales only its fonts from Xft.dpi: widgets/icons need GDK_SCALE (0.5 = fonts aren't doubled twice)
+    export GDK_SCALE=2 GDK_DPI_SCALE=0.5
 fi
 # Qt apps follow the GTK theme/icons/font (built into Qt; Kvantum would be the alternative if Qt apps grow)
 export QT_QPA_PLATFORMTHEME=gtk3

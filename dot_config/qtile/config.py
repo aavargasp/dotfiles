@@ -379,7 +379,7 @@ def make_bar(main):
 # that stays connected would leave the old bar alive.
 import subprocess
 
-WALLPAPER = '~/.config/qtile/Wallpaper/Skyscraper.png'
+WALLPAPER = '~/.config/qtile/Wallpaper/wallhaven-vq1ezm.png'   # 1997x1159: soft on 4K/ultrawide, look for a bigger version
 _screens = {}   # port -> Screen
 _roles = {}     # port -> is main
 
