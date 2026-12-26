@@ -1,5 +1,5 @@
 configuration {
-    modi:                "drun,run,window";   /* Ctrl+Tab switches; Alt+Tab opens on windows (Qtile key) */
+    modi:                "drun,run,window";   /* default only: Qtile passes -modi per key (Super+Space drun,run; Alt+Tab window) */
     show-icons:          true;
     icon-theme:          "Colloid-Catppuccin-Dark";   /* same as GTK (gsettings icon-theme) */
     display-drun:        "apps";

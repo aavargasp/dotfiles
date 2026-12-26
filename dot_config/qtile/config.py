@@ -55,8 +55,8 @@ def px(n):
     return round(n * DPI / 96)
 
 # rofi theme (catppuccin-bar) sizes are in em, so -dpi scales everything
-ROFI = f"rofi -dpi {DPI} -show drun"
-ROFI_WINDOWS = f"rofi -dpi {DPI} -show window"
+ROFI = f"rofi -dpi {DPI} -modi drun,run -show drun"   # apps + run (Ctrl+Tab); windows = Alt+Tab
+ROFI_WINDOWS = f"rofi -dpi {DPI} -modi window -show window"   # windows only
 OSD = os.path.expanduser("~/.local/bin/osd")   # volume/brightness popups (dunst)
 CLIPBOARD = ["clipcat-menu", f"--rofi-extra-arguments=-dpi,{DPI}"]   # "=": else -dpi is read as its own option; clipcatd: Qtile autostart
 
@@ -116,7 +116,6 @@ keys = [
     Key([mod], "l", lazy.layout.right(), desc="Move focus to right"),
     Key([mod], "j", lazy.layout.down(), desc="Move focus down"),
     Key([mod], "k", lazy.layout.up(), desc="Move focus up"),
-    Key([mod], "space", lazy.layout.next(), desc="Move window focus to other window"),
     # Move windows between left/right columns or move up/down in current stack.
     # Moving out of range in Columns layout will create new column.
     Key([mod, "shift"], "h", lazy.layout.shuffle_left(), desc="Move window to the left"),
@@ -147,7 +146,9 @@ keys = [
     Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
-    Key([mod1], "Space", lazy.spawn(ROFI), desc="Launcher: apps / run / windows (Ctrl+Tab)"),
+    Key([mod], "space", lazy.spawn(ROFI), desc="Launcher: apps / run (Ctrl+Tab)"),
+    Key([mod, "shift"], "space", lazy.spawn("1password --quick-access"), desc="1Password Quick Access (= Cmd+Shift+Space on macOS)"),
+    Key([mod], "b", lazy.spawn("brave"), desc="Browser"),
     Key([mod1], "Tab", lazy.spawn(ROFI_WINDOWS), desc="Window switcher (all workspaces)"),
     Key([mod, "shift"], "c", lazy.spawn(CLIPBOARD), desc="Clipboard history"),
     Key([mod], "grave", lazy.spawn("dunstctl history-pop"), desc="Show last notification again"),
