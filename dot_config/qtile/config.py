@@ -103,6 +103,25 @@ def auto_sticky_windows(window):
 # █▄▀ █▀▀ █▄█ █▄▄ █ █▄░█ █▀▄ █▀
 # █░█ ██▄ ░█░ █▄█ █ █░▀█ █▄▀ ▄█
 
+# Monitors in desk order (left → right by position), not Qtile's index order; no wrap-around
+def _monitor_beside(qtile, step):
+    order = sorted(qtile.screens, key=lambda s: (s.x, s.y))
+    i = order.index(qtile.current_screen) + step
+    return order[i] if 0 <= i < len(order) else None
+
+@lazy.function
+def focus_monitor(qtile, step):
+    target = _monitor_beside(qtile, step)
+    if target:
+        qtile.focus_screen(target.index, warp=False)
+        qtile.warp_to_screen()   # pointer to its centre, else follow-mouse focus pulls it back
+
+@lazy.function
+def send_to_monitor(qtile, step):
+    target = _monitor_beside(qtile, step)
+    if target and qtile.current_window:
+        qtile.current_window.toscreen(target.index)   # you stay on this monitor
+
 keys = [
     Key([mod], "p", lazy.spawn("autorandr --change"), desc="Apply autorandr monitor profile (laptop: Fn projector key = Super+P)"),
     # A list of available commands that can be bound to keys can be found
@@ -160,6 +179,10 @@ keys = [
     Key(["control"], "Print", lazy.spawn(["flameshot", "full", "-c", "-p", SHOTS]), desc='Screenshot'),
     Key([mod], "e", lazy.spawn(filemanager), desc="Open file manager"),
     Key([mod], "s",toggle_sticky_windows(), desc="Toggle state of sticky for current window"),
+    Key([mod], "comma", focus_monitor(-1), desc="Focus the monitor to the left"),
+    Key([mod], "period", focus_monitor(1), desc="Focus the monitor to the right"),
+    Key([mod, "shift"], "comma", send_to_monitor(-1), desc="Send window to the monitor on the left"),
+    Key([mod, "shift"], "period", send_to_monitor(1), desc="Send window to the monitor on the right"),
 ]   
 
 # █▀▀ █▀█ █▀█ █░█ █▀█ █▀
