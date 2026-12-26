@@ -22,6 +22,6 @@ ACTION!="remove", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"
 EOF
 cat /etc/udev/rules.d/71-touchpad.rules
 sudo udevadm control --reload
-sudo udevadm trigger --subsystem-match=input
+sudo udevadm trigger --subsystem-match=input --property-match=ID_INPUT_TOUCHPAD=1   # touchpad only (re-adds it: X re-applies 30-touchpad.conf)
 echo "touchpad: X options apply at next login"
 {{- end -}}
