@@ -17,6 +17,8 @@ fi
 if [ "${dpi:-96}" -ge 192 ]; then
     conf="$XDG_RUNTIME_DIR/xsettingsd.conf"
     printf 'Gdk/WindowScalingFactor 2\nGdk/UnscaledDPI %s\nXft/DPI %s\n' $((96 * 1024)) $((dpi * 1024)) > "$conf"
+    # cursor too: once XSETTINGS runs, Brave/Sublime take the size from it (else default 24 = tiny); GTK doesn't double it
+    printf 'Gtk/CursorThemeName "catppuccin-mocha-dark-cursors"\nGtk/CursorThemeSize %s\n' $((24 * dpi / 96)) >> "$conf"
     xsettingsd -c "$conf" &
 fi
 
