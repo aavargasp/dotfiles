@@ -23,6 +23,7 @@
 .local/bin/mpv
 .local/bin/osd
 .local/bin/limine-splash
+.config/libinput-gestures.conf
 .local/share/limine
 .local/bin/powermenu
 .local/bin/subl

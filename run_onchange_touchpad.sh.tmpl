@@ -1,0 +1,27 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eufo pipefail
+
+echo "touchpad: libinput options (tap, clickfinger, natural scrolling, ignore while typing)..."
+sudo tee /etc/X11/xorg.conf.d/30-touchpad.conf > /dev/null <<'EOF'
+Section "InputClass"
+    Identifier "touchpad"
+    MatchIsTouchpad "on"
+    MatchDriver "libinput"
+    Option "Tapping" "on"
+    Option "ClickMethod" "clickfinger"
+    Option "NaturalScrolling" "true"
+    Option "DisableWhileTyping" "true"
+EndSection
+EOF
+cat /etc/X11/xorg.conf.d/30-touchpad.conf
+
+echo "touchpad: uaccess for libinput-gestures (touchpad only, seat user; no input group)..."
+sudo tee /etc/udev/rules.d/71-touchpad.rules > /dev/null <<'EOF'
+ACTION!="remove", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"
+EOF
+cat /etc/udev/rules.d/71-touchpad.rules
+sudo udevadm control --reload
+sudo udevadm trigger --subsystem-match=input
+echo "touchpad: X options apply at next login"
+{{- end -}}

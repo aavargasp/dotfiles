@@ -1,0 +1,24 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eufo pipefail
+
+# palette mode: colours are console palette ids → Mocha via the kernel palette (vt.default_*, manual: guide 12.1)
+# 0x05 blue, 0x08 text, 0x02 red; 0x01/0x40 prefix = bold/bright
+echo "ly: Catppuccin colours, matrix animation, big clock..."
+F=/etc/ly/config.ini
+sudo cp -n "$F" "$F.bak"
+sudo sed -i -E \
+  -e 's/^full_color = .*/full_color = false/' \
+  -e 's/^bg = .*/bg = 0x00000000/' \
+  -e 's/^fg = .*/fg = 0x00000008/' \
+  -e 's/^border_fg = .*/border_fg = 0x00000005/' \
+  -e 's/^error_bg = .*/error_bg = 0x00000000/' \
+  -e 's/^error_fg = .*/error_fg = 0x01000002/' \
+  -e 's/^animation = .*/animation = matrix/' \
+  -e 's/^cmatrix_fg = .*/cmatrix_fg = 0x00000005/' \
+  -e 's/^cmatrix_head_col = .*/cmatrix_head_col = 0x41000008/' \
+  -e 's/^bigclock = .*/bigclock = en/' \
+  "$F"
+grep -E '^(full_color|bg|fg|border_fg|error_bg|error_fg|animation|cmatrix_fg|cmatrix_head_col|bigclock) = ' "$F"
+echo "ly: applies at next ly start (reboot)"
+{{- end -}}
