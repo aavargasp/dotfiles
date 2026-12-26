@@ -129,7 +129,8 @@ keys = [
     Key([mod], "m", lazy.window.toggle_maximize(), desc="Toggle maximize (fills the screen, bar stays)"),
     Key([mod], "v", lazy.window.toggle_floating(), desc="Toggle focused window to floating"),
     Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
-    Key([mod], "Tab", lazy.next_layout(), desc="Toggle between layouts"),
+    Key([mod], "Tab", lazy.screen.next_group(skip_empty=True), desc="Next workspace (skips empty)"),
+    Key([mod, "shift"], "Tab", lazy.screen.prev_group(skip_empty=True), desc="Previous workspace (skips empty)"),
     Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
@@ -173,14 +174,14 @@ for i in groups:
                 Key(
                     [mod],
                     i.name,
-                    lazy.group[i.name].toscreen(),
-                    desc="Switch to group {}".format(i.name),
+                    lazy.group[i.name].toscreen(toggle=True),
+                    desc="Switch to group {} (again = back to the last one)".format(i.name),
                     ),
                 Key(
                     [mod, "shift"],
                     i.name,
-                    lazy.window.togroup(i.name, switch_group=True),
-                    desc="Switch to & move focused window to group {}".format(i.name),
+                    lazy.window.togroup(i.name, switch_group=False),
+                    desc="Send focused window to group {} (stay here)".format(i.name),
                     ),
                 ]
             )
