@@ -104,7 +104,7 @@ def auto_sticky_windows(window):
 # █░█ ██▄ ░█░ █▄█ █ █░▀█ █▄▀ ▄█
 
 keys = [
-    Key([mod, "shift"], "m", lazy.spawn("autorandr --change"), desc="Apply autorandr monitor profile"),
+    Key([mod], "p", lazy.spawn("autorandr --change"), desc="Apply autorandr monitor profile (laptop: Fn projector key = Super+P)"),
     # A list of available commands that can be bound to keys can be found
     # at https://docs.qtile.org/en/latest/manual/config/lazy.html
     # Switch between windows
