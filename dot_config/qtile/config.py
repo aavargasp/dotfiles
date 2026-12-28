@@ -37,6 +37,7 @@ from libqtile import pangocffi
 from libqtile.backend.base import drawer
 import os
 import subprocess
+import threading
 
 # UI scale from Xft.dpi (set in ~/.xprofile: 192 on the laptop alone, unset = 96 docked)
 def ui_dpi():
@@ -122,42 +123,116 @@ def send_to_monitor(qtile, step):
     if target and qtile.current_window:
         qtile.current_window.toscreen(target.index)   # you stay on this monitor
 
+# Super+/ cheatsheet: every key from the live config (desc=), grouped, + reminders for non-Qtile keys
+_MODS = [("mod4", "Super"), ("control", "Ctrl"), ("mod1", "Alt"), ("shift", "Shift")]
+_KEYNAMES = {"comma": ",", "period": ".", "grave": "`", "slash": "/", "space": "Space", "Return": "Enter"}
+_SECTIONS = ["Launchers", "Windows", "Workspaces", "Monitors", "Layouts", "Session", "Screenshots"]
+_FAMILIES = [("h", "l", "j", "k"), ("comma", "period")]   # shown as one line per modifier set
+_REMINDERS = [
+    ("Super + left-drag", "Move window (floats it)"), ("Super + right-drag", "Resize window"),
+    ("Super + middle-click", "Bring floating window to front"),
+    ("rofi Ctrl+Tab", "Switch apps / run"),
+    ("satty Ctrl+C / Ctrl+S", "Copy / save screenshot (close = discard)"),
+    ("Rainy75 Fn+F6…F12", "Print, prev/play/next, mute/vol−/vol+ (Fn+M 3 s = Mac mode)"),
+]
+
+def _key_section(k):
+    m, key = set(k.modifiers), k.key
+    if key == "Print" or (key == "s" and m & {"shift", "control"}):
+        return "Screenshots"
+    if key == "Tab" and "control" in m:
+        return "Layouts"
+    if key == "Tab" and "mod4" in m:
+        return "Workspaces"
+    if key in ("comma", "period", "p"):
+        return "Monitors"
+    if key in ("slash", "r") or (key == "q" and "shift" in m):
+        return "Session"
+    if key in ("h", "j", "k", "l", "n", "f", "m", "v", "q", "s"):
+        return "Windows"
+    return "Launchers"
+
+def _keyname(key):
+    return _KEYNAMES.get(key, key.upper() if len(key) == 1 else key)
+
+def _merge(items):
+    """(mods, key, desc) → (combo, desc); H/L/J/K and ,/. with the same mods become one line."""
+    out, done = [], set()
+    for mods, key, desc in items:
+        fam = next((f for f in _FAMILIES if key in f), None)
+        if not fam:
+            out.append((_combo(mods, [key]), desc))
+            continue
+        tag = (fam, frozenset(mods))
+        if tag in done:
+            continue
+        done.add(tag)
+        group = {k: d for m, k, d in items if k in fam and frozenset(m) == tag[1]}
+        keys_ = [k for k in fam if k in group]
+        words = [group[k].split() for k in keys_]   # "Focus left" + "Focus right" → "Focus left/right"
+        out.append((_combo(mods, keys_), " ".join(words[0][:-1] + ["/".join(w[-1] for w in words)])))
+    return out
+
+def _combo(mods, keys_):
+    return " + ".join([n for m, n in _MODS if m in mods] + ["/".join(_keyname(k) for k in keys_)])
+
+@lazy.function
+def show_keys(qtile):
+    items = {s: [] for s in _SECTIONS}
+    for k in qtile.config.keys:
+        if k.key.isdigit() or k.key.startswith("XF86"):
+            continue   # digits collapsed below; media/volume/brightness keys are obvious
+        items[_key_section(k)].append((k.modifiers, k.key, k.desc))
+    rows = {s: _merge(v) for s, v in items.items()}
+    rows["Workspaces"] += [("Super + 1…9", "Go to workspace (again = back to the last one)"),
+                           ("Super + Shift + 1…9", "Send window to workspace (stay here)")]
+    lines = []
+    for sec in _SECTIONS + ["Mouse, apps, keyboard"]:
+        lines.append(f"── {sec} ──")
+        lines += [f"{c:<26}{d}" for c, d in (rows.get(sec) or _REMINDERS)]
+        lines.append("")
+    p = subprocess.Popen(["rofi", "-dmenu", "-i", "-no-custom", "-p", "keys", "-dpi", str(DPI), "-theme-str",
+                          'window { width: 60em; } listview { lines: 24; } element-text { font: "monospace 10"; }'],
+                         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True)
+    threading.Thread(target=p.communicate, args=("\n".join(lines),), daemon=True).start()   # don't block Qtile
+
 keys = [
-    Key([mod], "p", lazy.spawn("autorandr --change"), desc="Apply autorandr monitor profile (laptop: Fn projector key = Super+P)"),
+    Key([mod], "p", lazy.spawn("autorandr --change"), desc="Apply monitor layout (autorandr; laptop: Fn projector key)"),
     # A list of available commands that can be bound to keys can be found
     # at https://docs.qtile.org/en/latest/manual/config/lazy.html
     # Switch between windows
-    Key([mod], "h", lazy.layout.left(), desc="Move focus to left"),
-    Key([mod], "l", lazy.layout.right(), desc="Move focus to right"),
-    Key([mod], "j", lazy.layout.down(), desc="Move focus down"),
-    Key([mod], "k", lazy.layout.up(), desc="Move focus up"),
+    Key([mod], "h", lazy.layout.left(), desc="Focus left"),
+    Key([mod], "l", lazy.layout.right(), desc="Focus right"),
+    Key([mod], "j", lazy.layout.down(), desc="Focus down"),
+    Key([mod], "k", lazy.layout.up(), desc="Focus up"),
     # Move windows between left/right columns or move up/down in current stack.
     # Moving out of range in Columns layout will create new column.
-    Key([mod, "shift"], "h", lazy.layout.shuffle_left(), desc="Move window to the left"),
-    Key([mod, "shift"], "l", lazy.layout.shuffle_right(), desc="Move window to the right"),
+    Key([mod, "shift"], "h", lazy.layout.shuffle_left(), desc="Move window left"),
+    Key([mod, "shift"], "l", lazy.layout.shuffle_right(), desc="Move window right"),
     Key([mod, "shift"], "j", lazy.layout.shuffle_down(), desc="Move window down"),
     Key([mod, "shift"], "k", lazy.layout.shuffle_up(), desc="Move window up"),
     # Grow windows. If current window is on the edge of screen and direction
     # will be to screen edge - window would shrink.
-    Key([mod, "control"], "h", lazy.layout.grow_left(), desc="Grow window to the left"),
-    Key([mod, "control"], "l", lazy.layout.grow_right(), desc="Grow window to the right"),
+    Key([mod, "control"], "h", lazy.layout.grow_left(), desc="Grow window left"),
+    Key([mod, "control"], "l", lazy.layout.grow_right(), desc="Grow window right"),
     Key([mod, "control"], "j", lazy.layout.grow_down(), desc="Grow window down"),
     Key([mod, "control"], "k", lazy.layout.grow_up(), desc="Grow window up"),
-    Key([mod], "n", lazy.layout.normalize(), desc="Reset all window sizes"),
-    Key([mod], "f", lazy.window.toggle_fullscreen(), desc="Toggle focused window to fullscreen"),
-    Key([mod], "m", lazy.window.toggle_maximize(), desc="Toggle maximize (fills the screen, bar stays)"),
-    Key([mod], "v", lazy.window.toggle_floating(), desc="Toggle focused window to floating"),
-    Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
+    Key([mod], "n", lazy.layout.normalize(), desc="Reset window sizes"),
+    Key([mod], "f", lazy.window.toggle_fullscreen(), desc="Fullscreen on/off"),
+    Key([mod], "m", lazy.window.toggle_maximize(), desc="Maximize on/off (bar stays)"),
+    Key([mod], "v", lazy.window.toggle_floating(), desc="Floating on/off"),
+    Key([mod], "Return", lazy.spawn(terminal), desc="Terminal"),
     Key([mod], "Tab", lazy.screen.next_group(skip_empty=True), desc="Next workspace (skips empty)"),
     Key([mod, "shift"], "Tab", lazy.screen.prev_group(skip_empty=True), desc="Previous workspace (skips empty)"),
     Key([mod, "control"], "Tab", lazy.next_layout(), desc="Next layout (this workspace)"),
-    Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
-    Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
+    Key([mod], "q", lazy.window.kill(), desc="Close window"),
+    Key([mod, "control"], "r", lazy.reload_config(), desc="Reload Qtile config"),
+    Key([mod], "slash", show_keys(), desc="Keybind cheatsheet (this list)"),
     Key([mod, "shift"], "q", lazy.spawn(os.path.expanduser("~/.local/bin/powermenu")), desc="Power menu (log out / suspend / reboot / shut down)"),
     # Super+Ctrl+Q reserved for the screen locker (= Ctrl+Cmd+Q on macOS)
-    Key([mod], "space", lazy.spawn(ROFI), desc="Launcher: apps / run (Ctrl+Tab)"),
+    Key([mod], "space", lazy.spawn(ROFI), desc="Apps / run launcher (Ctrl+Tab switches)"),
     Key([mod, "shift"], "space", lazy.spawn("1password --quick-access"), desc="1Password Quick Access (= Cmd+Shift+Space on macOS)"),
-    Key([mod], "b", lazy.spawn("brave"), desc="Browser"),
+    Key([mod], "b", lazy.spawn("brave"), desc="Browser (Brave)"),
     Key([mod1], "Tab", lazy.spawn(ROFI_WINDOWS), desc="Window switcher (all workspaces)"),
     Key([mod, "shift"], "c", lazy.spawn(CLIPBOARD), desc="Clipboard history"),
     Key([mod], "grave", lazy.spawn("dunstctl history-pop"), desc="Show last notification again"),
@@ -165,24 +240,24 @@ keys = [
 
 
 ##CUSTOM
-    Key([], "XF86AudioRaiseVolume", lazy.spawn(f"{OSD} vol-up"), desc='Volume Up'),
-    Key([], "XF86AudioLowerVolume", lazy.spawn(f"{OSD} vol-down"), desc='volume down'),
-    Key([], "XF86AudioMute", lazy.spawn(f"{OSD} vol-mute"), desc='Volume Mute'),
-    Key([], "XF86AudioPlay", lazy.spawn("playerctl play-pause"), desc='playerctl'),
-    Key([], "XF86AudioPrev", lazy.spawn("playerctl previous"), desc='playerctl'),
-    Key([], "XF86AudioNext", lazy.spawn("playerctl next"), desc='playerctl'),
-    Key([], "XF86MonBrightnessUp", lazy.spawn(f"{OSD} bright-up"), desc='brightness UP'),
-    Key([], "XF86MonBrightnessDown", lazy.spawn(f"{OSD} bright-down"), desc='brightness Down'),
+    Key([], "XF86AudioRaiseVolume", lazy.spawn(f"{OSD} vol-up"), desc="Volume up"),
+    Key([], "XF86AudioLowerVolume", lazy.spawn(f"{OSD} vol-down"), desc="Volume down"),
+    Key([], "XF86AudioMute", lazy.spawn(f"{OSD} vol-mute"), desc="Mute"),
+    Key([], "XF86AudioPlay", lazy.spawn("playerctl play-pause"), desc="Media: play/pause"),
+    Key([], "XF86AudioPrev", lazy.spawn("playerctl previous"), desc="Media: previous"),
+    Key([], "XF86AudioNext", lazy.spawn("playerctl next"), desc="Media: next"),
+    Key([], "XF86MonBrightnessUp", lazy.spawn(f"{OSD} bright-up"), desc="Brightness up"),
+    Key([], "XF86MonBrightnessDown", lazy.spawn(f"{OSD} bright-down"), desc="Brightness down"),
     
 ##Misc keybinds
-    Key([], "Print", lazy.spawn(f"{SHOT} area"), desc="Screenshot: select an area (laptop Fn+F12)"),
-    Key([mod, "shift"], "s", lazy.spawn(f"{SHOT} area"), desc="Screenshot: select an area"),
+    Key([], "Print", lazy.spawn(f"{SHOT} area"), desc="Screenshot: area / click a window (laptop Fn+F12, Rainy75 Fn+F6)"),
+    Key([mod, "shift"], "s", lazy.spawn(f"{SHOT} area"), desc="Screenshot: area / click a window"),
     Key([mod, "control"], "s", lazy.spawn(f"{SHOT} monitor"), desc="Screenshot: monitor under the mouse"),
     Key(["control"], "Print", lazy.spawn(f"{SHOT} all"), desc="Screenshot: all monitors"),
-    Key([mod], "e", lazy.spawn(filemanager), desc="Open file manager"),
-    Key([mod], "s",toggle_sticky_windows(), desc="Toggle state of sticky for current window"),
-    Key([mod], "comma", focus_monitor(-1), desc="Focus the monitor to the left"),
-    Key([mod], "period", focus_monitor(1), desc="Focus the monitor to the right"),
+    Key([mod], "e", lazy.spawn(filemanager), desc="File manager (Thunar)"),
+    Key([mod], "s",toggle_sticky_windows(), desc="Sticky on/off (follows you across workspaces)"),
+    Key([mod], "comma", focus_monitor(-1), desc="Focus monitor on the left"),
+    Key([mod], "period", focus_monitor(1), desc="Focus monitor on the right"),
     Key([mod, "shift"], "comma", send_to_monitor(-1), desc="Send window to the monitor on the left"),
     Key([mod, "shift"], "period", send_to_monitor(1), desc="Send window to the monitor on the right"),
 ]   
