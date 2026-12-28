@@ -9,7 +9,6 @@
 .config/mpv/gpu-*.conf
 .config/brave-flags-*.conf
 .config/dunst
-.config/flameshot
 .config/clipcat
 .gtkrc-2.0
 .config/gtk-3.0

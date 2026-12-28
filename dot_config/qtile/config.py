@@ -452,7 +452,6 @@ floating_layout = layout.Floating(
         Match(wm_class="ssh-askpass"),  # ssh-askpass
         Match(title="branchdialog"),  # gitk
         Match(title="pinentry"),  # GPG key password entry
-        Match(wm_class="flameshot"),  # capture overlay: never takes a tiling slot (left a gap when it lingered)
         Match(wm_class="gsimplecal"),  # bar clock calendar
         Match(wm_class="satty"),  # screenshot preview/annotate (~/.local/bin/screenshot)
     ]
