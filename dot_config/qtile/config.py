@@ -150,6 +150,7 @@ keys = [
     Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
     Key([mod], "Tab", lazy.screen.next_group(skip_empty=True), desc="Next workspace (skips empty)"),
     Key([mod, "shift"], "Tab", lazy.screen.prev_group(skip_empty=True), desc="Previous workspace (skips empty)"),
+    Key([mod, "control"], "Tab", lazy.next_layout(), desc="Next layout (this workspace)"),
     Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
@@ -224,7 +225,6 @@ layouts = [
     layout.Columns(**BORDERS, border_focus_stack=ACCENT, border_normal_stack=mocha["base"],
                    border_on_single=False),
     layout.Max(margin=GAP, border_width=0),
-    layout.Floating(**BORDERS),
     layout.Matrix(**BORDERS),
     layout.MonadWide(**BORDERS),
     layout.Tile(**BORDERS),
@@ -336,7 +336,7 @@ def make_bar(main):
             rules=GROUP_RULES, block_corner_radius=px(6), disable_drag=True, decorations=pill(),
         ),
         gap(),
-        *([widget.CurrentLayout(foreground=c["subtext0"], padding=px(10), decorations=pill())] if main else []),
+        widget.CurrentLayout(foreground=c["subtext0"], padding=px(10), decorations=pill()),   # every monitor: layouts are per workspace
         widget.WindowName(format="{name}", empty_group_string="Desktop", max_chars=60,
                           width=bar.CALCULATED, padding=px(10), decorations=pill()),
     ]
