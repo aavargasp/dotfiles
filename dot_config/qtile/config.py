@@ -361,7 +361,8 @@ def make_bar(main):
         gap(),
         widget.PulseVolume(unmute_format=icon("\U000f057e") + " {volume}%", mute_format=icon("\U000f075f") + " mute",
                            padding=px(10), decorations=pill()),
-        widget.Battery(format="{char} {percent:2.0%}", charge_char=icon("\U000f0084"), discharge_char=icon("\U000f0079"),
+        widget.Battery(battery="BAT0", format="{char} {percent:2.0%}",   # explicit: auto-detect can pick a Logitech mouse (hidpp_battery_*)
+                       charge_char=icon("\U000f0084"), discharge_char=icon("\U000f0079"),
                        full_char=icon("\U000f0079"), not_charging_char=icon("\U000f06a5"),
                        empty_char=icon("\U000f008e", c["red"]), unknown_char=icon("\U000f0091"),
                        show_short_text=False, update_interval=30, decorations=pill()),
