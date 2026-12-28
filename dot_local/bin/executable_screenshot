@@ -1,0 +1,29 @@
+#!/bin/sh
+# screenshot area|monitor|all → satty preview; nothing is kept unless chosen there:
+# Ctrl+C = clipboard, Ctrl+S = ~/Pictures/Screenshots/<date>.png (satty closes after either), close = discard
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+tmp=$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}" --suffix=.png screenshot.XXXXXX)   # RAM; removed on exit
+trap 'rm -f "$tmp"' EXIT
+
+case "$1" in
+    area)
+        # Esc cancels the selection → no satty (it hangs on an empty image)
+        maim -u -s -b 2 -c 0.54,0.71,0.98,1 "$tmp" || exit 0 ;;   # Catppuccin blue border
+    monitor)
+        # monitor under the mouse: its WxH+X+Y from xrandr (logical size, so rotated/scaled screens work)
+        eval "$(xdotool getmouselocation --shell)"
+        geo=$(xrandr --query | awk -v x="$X" -v y="$Y" '/ connected/ {
+            for (i = 3; i <= NF; i++) if ($i ~ /^[0-9]+x[0-9]+\+[0-9]+\+[0-9]+$/) {
+                split($i, g, /[x+]/)
+                if (x >= g[3] && x < g[3] + g[1] && y >= g[4] && y < g[4] + g[2]) { print $i; exit }
+            } }')
+        maim -u ${geo:+-g "$geo"} "$tmp" || exit 1 ;;
+    all)
+        maim -u "$tmp" || exit 1 ;;
+    *)
+        echo "usage: screenshot area|monitor|all" >&2; exit 1 ;;
+esac
+
+satty --filename "$tmp" --output-filename "$dir/%Y-%m-%d_%H-%M-%S.png" \
+    --copy-command 'xclip -selection clipboard -t image/png' --early-exit all

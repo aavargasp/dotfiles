@@ -27,6 +27,7 @@
 .config/openlogi
 .local/share/limine
 .local/bin/powermenu
+.local/bin/screenshot
 .local/bin/subl
 .local/share/applications/sublime_text.desktop
 

@@ -65,7 +65,7 @@ mod = "mod4" #aka Windows key
 terminal = "kitty"
 mod1 = "mod1" #alt key
 filemanager = "thunar"
-SHOTS = os.path.expanduser("~/Pictures/Screenshots")   # spawn has no shell: ~ inside a command isn't expanded
+SHOT = os.path.expanduser("~/.local/bin/screenshot")   # maim → file + clipboard → satty preview
 
 # Sticky windows
 
@@ -175,10 +175,10 @@ keys = [
     Key([], "XF86MonBrightnessDown", lazy.spawn(f"{OSD} bright-down"), desc='brightness Down'),
     
 ##Misc keybinds
-    Key([], "Print", lazy.spawn("flameshot gui"), desc='Screenshot'),
-    Key([mod, "shift"], "s", lazy.spawn("flameshot gui"), desc='Screenshot: select an area'),
-    Key([mod, "control"], "s", lazy.spawn(["flameshot", "screen", "-c", "-p", SHOTS]), desc='Screenshot: whole monitor under the mouse'),
-    Key(["control"], "Print", lazy.spawn(["flameshot", "full", "-c", "-p", SHOTS]), desc='Screenshot'),
+    Key([], "Print", lazy.spawn(f"{SHOT} area"), desc="Screenshot: select an area (laptop Fn+F12)"),
+    Key([mod, "shift"], "s", lazy.spawn(f"{SHOT} area"), desc="Screenshot: select an area"),
+    Key([mod, "control"], "s", lazy.spawn(f"{SHOT} monitor"), desc="Screenshot: monitor under the mouse"),
+    Key(["control"], "Print", lazy.spawn(f"{SHOT} all"), desc="Screenshot: all monitors"),
     Key([mod], "e", lazy.spawn(filemanager), desc="Open file manager"),
     Key([mod], "s",toggle_sticky_windows(), desc="Toggle state of sticky for current window"),
     Key([mod], "comma", focus_monitor(-1), desc="Focus the monitor to the left"),
@@ -454,6 +454,7 @@ floating_layout = layout.Floating(
         Match(title="pinentry"),  # GPG key password entry
         Match(wm_class="flameshot"),  # capture overlay: never takes a tiling slot (left a gap when it lingered)
         Match(wm_class="gsimplecal"),  # bar clock calendar
+        Match(wm_class="satty"),  # screenshot preview/annotate (~/.local/bin/screenshot)
     ]
 )
 
