@@ -153,7 +153,8 @@ keys = [
     Key([mod, "control"], "Tab", lazy.next_layout(), desc="Next layout (this workspace)"),
     Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
-    Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
+    Key([mod, "shift"], "q", lazy.spawn(os.path.expanduser("~/.local/bin/powermenu")), desc="Power menu (log out / suspend / reboot / shut down)"),
+    # Super+Ctrl+Q reserved for the screen locker (= Ctrl+Cmd+Q on macOS)
     Key([mod], "space", lazy.spawn(ROFI), desc="Launcher: apps / run (Ctrl+Tab)"),
     Key([mod, "shift"], "space", lazy.spawn("1password --quick-access"), desc="1Password Quick Access (= Cmd+Shift+Space on macOS)"),
     Key([mod], "b", lazy.spawn("brave"), desc="Browser"),
