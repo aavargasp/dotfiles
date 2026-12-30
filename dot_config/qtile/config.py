@@ -184,6 +184,11 @@ def show_keys(qtile):
             continue   # digits collapsed below; media/volume/brightness keys are obvious
         items[_key_section(k)].append((k.modifiers, k.key, k.desc))
     rows = {s: _merge(v) for s, v in items.items()}
+    ws = [r for r in rows["Workspaces"] if r[0].endswith("+ Tab")]
+    if len(ws) == 2:   # Super+Tab / Super+Shift+Tab → one line
+        rows["Workspaces"] = [r for r in rows["Workspaces"] if r not in ws]
+        rows["Workspaces"].insert(0, ("Super + (Shift) + Tab", "Next / previous workspace (skips empty)"))
+    rows["Screenshots"] = [(c, d.removeprefix("Screenshot: ")[:1].upper() + d.removeprefix("Screenshot: ")[1:]) for c, d in rows["Screenshots"]]
     rows["Workspaces"] += [("Super + 1…9", "Go to workspace (again = back to the last one)"),
                            ("Super + Shift + 1…9", "Send window to workspace (stay here)")]
     lines = []
